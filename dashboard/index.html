@@ -128,6 +128,7 @@
     <button class="nav-item" onclick="switchTab('thesaurus')">📖 اصطلاح‌نامه</button>
     <button class="nav-item" onclick="switchTab('khamenei')">🎤 بیانات</button>
     <button class="nav-item" onclick="switchTab('corpus')">📦 پیکره‌ها</button>
+    <button class="nav-item" onclick="switchTab('datasets')">📊 دیتاست‌ها</button>
     <button class="nav-item" onclick="switchTab('queue')">⏳ صف کراول</button>
     <button class="nav-item" onclick="switchTab('projects')">📁 پروژه‌ها</button>
     <button class="nav-item" onclick="switchTab('db')">🗄️ دیتابیس</button>
@@ -236,12 +237,51 @@
     <!-- CORPUS TAB -->
     <div id="tab-corpus" class="tab-content" style="display:none">
       <h1>📦 پیکره‌های ساخته‌شده</h1>
-      <div id="corpusContent" class="card">
+            <div class="card">
+        <h2>🏗️ ساخت پیکره استاندارد (c-1)</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input class="search-ctl" id="corpusName" placeholder="نام پیکره (اختیاری)" style="width:220px">
+          <button type="button" onclick="buildStandardCorpus()" style="padding:6px 14px;background:var(--accent);color:#000;border:none;border-radius:6px;cursor:pointer;font-weight:bold">🏗️ ساخت از دیتاست یکپارچه</button>
+          <span id="corpusBuildMsg" style="font-size:12px;color:var(--dim)"></span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>📚 registry پیکره‌های استاندارد</h2>
+        <div id="corpusRegistry" style="font-size:13px">بارگذاری...</div>
+      </div>
+<div id="corpusContent" class="card">
         <div class="empty">پیکره‌ها بعد از اجرای pipeline ساخته می‌شوند</div>
       </div>
     </div>
     
-    <!-- PROJECTS TAB (PCM-04) -->
+        <!-- DATASETS TAB -->
+    <div id="tab-datasets" class="tab-content" style="display:none">
+      <h1>📊 دیتاست‌های یکپارچه</h1>
+      <div class="card">
+        <h2>🔗 یکپارچه‌سازی دیتاست‌ها</h2>
+        <div class="stats-grid" id="dsStats"></div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button type="button" onclick="runIntegration()" style="padding:6px 14px;background:var(--accent);color:#000;border:none;border-radius:6px;cursor:pointer;font-weight:bold">🔗 اجرای یکپارچه‌سازی</button>
+          <span id="dsIntMsg" style="font-size:12px;color:var(--dim)"></span>
+        </div>
+        <div id="dsLastRun" style="margin-top:10px;font-size:12px;color:var(--dim)"></div>
+      </div>
+      <div class="card">
+        <h2>📋 فهرست رکوردها</h2>
+        <div class="pager" style="margin-bottom:8px">
+          <select id="dsSource" onchange="dsGo(1)"><option value="">همه منابع</option><option value="stackexchange">Stack Exchange</option><option value="khamenei">بیانات</option><option value="project_pages">پروژه‌ها</option><option value="eitaa">ایتا</option><option value="word_factory">واژه‌ساز</option></select>
+          <select id="dsPerPage" onchange="dsGo(1)"><option value="20">20</option><option value="50">50</option><option value="100">100</option></select>
+        </div>
+        <div id="dsTableWrap" style="overflow-x:auto"><table><thead><tr><th>ID</th><th>منبع</th><th>عنوان</th><th>تاریخ</th><th>متن (اختصار)</th><th>هش</th></tr></thead><tbody id="dsTable"></tbody></table></div>
+        <div class="pager" id="dsPager"></div>
+      </div>
+      <div class="card">
+        <h2>📜 تاریخچه اجراها</h2>
+        <table><thead><tr><th>#</th><th>زمان</th><th>ورودی</th><th>افزوده</th><th>به‌روزرسانی</th><th>تکراری</th><th>ردشده</th><th>خطا</th></tr></thead><tbody id="dsRunsTable"></tbody></table>
+      </div>
+    </div>
+    
+<!-- PROJECTS TAB (PCM-04) -->
     <div id="tab-projects" class="tab-content" style="display:none">
       <h1>📁 پروژه‌ها</h1>
       <div id="projectsList" class="card">
@@ -361,6 +401,7 @@ async function loadTab(tab) {
     case 'thesaurus': await loadThesaurus(); break;
     case 'khamenei': await loadKhamenei(); break;
     case 'corpus': await loadCorpus(); break;
+    case 'datasets': await loadDatasets(); break;
     case 'queue': await loadQueue(); break;
     case 'projects': await loadProjects(); break;
     case 'db': await loadDB(); break;
@@ -663,6 +704,7 @@ async function loadCorpus() {
       html += '</tbody></table>';
     }
     document.getElementById('corpusContent').innerHTML = html;
+    loadCorpusRegistry();
   } else {
     document.getElementById('corpusContent').innerHTML = `
       <div class="empty">
@@ -671,6 +713,138 @@ async function loadCorpus() {
         <code style="display:block;margin-top:8px;padding:8px;background:#0b1120;border-radius:6px;">cd corpus && python pipeline.py</code>
       </div>
     `;
+  }
+}
+
+// ─── DATASETS ───
+async function loadDatasets() {
+  const data = await fetchAPI('/api/datasets');
+  if (!data) return;
+  const s = data.stats || {};
+  document.getElementById('dsStats').innerHTML = `
+    <div class="stat-card"><div class="label">\u06A9\u0644 \u0631\u06A9\u0648\u0631\u062F\u0647\u0627</div><div class="value blue">${faNum(s.total||0)}</div></div>
+    <div class="stat-card"><div class="label">\u0645\u0646\u0627\u0628\u0639 \u0645\u0648\u0631\u062F</div><div class="value">${faNum(s.source_count||0)}</div></div>
+    <div class="stat-card"><div class="label">\u0627\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627</div><div class="value green" style="font-size:14px">${s.last_run_at ? new Date(s.last_run_at).toLocaleString('fa-IR') : '\u2014'}</div></div>
+  `;
+  const lr = data.last_run;
+  document.getElementById('dsLastRun').innerHTML = lr
+    ? `\u0627\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627: ${lr.total_input} \u0648\u0631\u0648\u062F\u06CC \u2192 ${lr.added} \u0627\u0641\u0632\u0648\u062F\u0647\u00C0\u000C ${lr.updated} \u0628\u0647\u200C\u0631\u0648\u0632\u0631\u0627\u0646\u06CC\u00C0\u000C ${lr.duplicates} \u062A\u06A9\u0631\u0627\u0631\u06CC\u00C0\u000C ${lr.rejected} \u0631\u062F\u0634\u062F\u0647\u00C0\u000C ${lr.errors} \u062E\u0637\u0627`
+    : '\u0647\u0646\u0648\u0632 \u06CC\u06A9\u067E\u0627\u0631\u0686\u0647\u200C\u0633\u0627\u0632\u06CC \u0627\u062C\u0631\u0627 \u0646\u0634\u062F\u0647';
+  const runs = await fetchAPI('/api/datasets/runs');
+  if (runs && runs.runs) {
+    document.getElementById('dsRunsTable').innerHTML = runs.runs.slice(0, 20).map(r =>
+      `<tr><td>${r.id}</td><td>${(r.started_at||'').substring(0,19).replace('T',' ')}</td><td>${faNum(r.total_input)}</td><td>${faNum(r.added)}</td><td>${faNum(r.updated)}</td><td>${faNum(r.duplicates)}</td><td>${faNum(r.rejected)}</td><td>${faNum(r.errors)}</td></tr>`
+    ).join('') || '<tr><td colspan="8" class="empty">\u2014</td></tr>';
+  }
+  dsGo(1);
+}
+
+async function dsGo(page) {
+  const source = document.getElementById('dsSource').value;
+  const perPage = document.getElementById('dsPerPage').value || '20';
+  let url = '/api/datasets?per_page=' + perPage + '&page=' + page;
+  if (source) url += '&source=' + encodeURIComponent(source);
+  const data = await fetchAPI(url);
+  if (!data) return;
+  const recs = data.records || [];
+  document.getElementById('dsTable').innerHTML = recs.map(r =>
+    `<tr><td style="font-size:11px;direction:ltr">${escHtml(r.record_id||'')}</td><td>${escHtml(r.source||'')}</td><td>${escHtml((r.title||'').substring(0,60))}</td><td>${escHtml(r.date||'\u2014')}</td><td title="${escHtml((r.text||'').substring(0,500))}">${escHtml((r.text||'').substring(0,80))}</td><td style="font-size:10px;direction:ltr">${escHtml((r.content_hash||'').substring(0,12))}</td></tr>`
+  ).join('') || '<tr><td colspan="6" class="empty">\u0631\u06A9\u0648\u0631\u062F\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F</td></tr>';
+  const total = data.total || 0;
+  const pages = Math.ceil(total / parseInt(perPage));
+  let pager = '';
+  for (let p = 1; p <= Math.min(pages, 10); p++) {
+    pager += `<button class="nav-item ${p===page?'active':''}" onclick="dsGo(${p})" style="padding:4px 10px">${faNum(p)}</button>`;
+  }
+  document.getElementById('dsPager').innerHTML = `
+    <span style="font-size:12px;color:var(--dim)">\u06A9\u0644: ${faNum(total)} \u0631\u06A9\u0648\u0631\u062F \u2014 ${faNum(pages)} \u0635\u0641\u062D\u0647</span>
+    <span>${pager}</span>`;
+}
+
+async function runIntegration() {
+  const msg = document.getElementById('dsIntMsg');
+  msg.textContent = '\u23F3 \u062F\u0631 \u0645\u062D\u0627\u0644 \u06CC\u06A9\u067E\u0627\u0631\u0686\u0647\u200C\u0633\u0627\u0632\u06CC...';
+  msg.style.color = 'var(--accent)';
+  try {
+    const r = await fetch('/api/datasets/integrate', { method: 'POST', credentials: 'same-origin' });
+    if (r.status === 401) { showLogin(); return; }
+    const d = await r.json();
+    if (d.ok) {
+      const rep = d.report || {};
+      msg.textContent = `\u2705 ${rep.added||0} \u0627\u0641\u0632\u0648\u062F\u0647\u00C0\u000C ${rep.updated||0} \u0628\u0647\u200C\u0631\u0648\u0632\u0631\u0627\u0646\u06CC\u00C0\u000C ${rep.duplicates||0} \u062A\u06A9\u0631\u0627\u0631\u06CC\u00C0\u000C ${rep.rejected||0} \u0631\u062F\u0634\u062F\u0647\u00C0\u000C ${rep.errors||0} \u062E\u0637\u0627`;
+      msg.style.color = '#4ade80';
+      await loadDatasets();
+    } else {
+      msg.textContent = '\u274C ' + (d.error || '\u062E\u0637\u0627\u06CC \u0646\u0627\u0645\u0634\u062E\u0648\u0636');
+      msg.style.color = '#ef4444';
+    }
+  } catch (e) {
+    msg.textContent = '\u274C \u062E\u0637\u0627: ' + e.message;
+    msg.style.color = '#ef4444';
+  }
+}
+
+async function buildStandardCorpus() {
+  const msg = document.getElementById('corpusBuildMsg');
+  const name = document.getElementById('corpusName').value || '';
+  msg.textContent = '\u23F3 \u062F\u0631 \u0645\u062D\u0627\u0644 \u0633\u0627\u062E\u062A \u067E\u06CC\u06A9\u0631\u0647...';
+  msg.style.color = 'var(--accent)';
+  try {
+    const r = await fetch('/api/corpus/build', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name }),
+    });
+    if (r.status === 401) { showLogin(); return; }
+    const d = await r.json();
+    if (d.ok) {
+      msg.textContent = '\u2705 \u067E\u06CC\u06A9\u0631\u0647 \u062F\u0631 \u0647\u0627\u0644 \u0633\u0627\u062E\u062A \u0627\u0633\u062A (async)...';
+      msg.style.color = '#4ade80';
+      let attempts = 0;
+      const poll = async () => {
+        attempts++;
+        const reg = await fetchAPI('/api/corpus/registry');
+        if (reg && reg.corpora && reg.corpora.length > 0) {
+          const latest = reg.corpora[0];
+          if (latest.status === 'done' || latest.status === 'error') {
+            msg.textContent = latest.status === 'done'
+              ? `\u2705 \u067E\u06CC\u06A9\u0631\u0647 \u00AB${latest.name}\u00BB \u0627\u0645\u0627\u062F\u0647 \u0634\u062F (${faNum(latest.record_count||0)} \u0631\u06A9\u0631\u062F)`
+              : `\u274C \u062E\u0637\u0627 \u062F\u0631 \u0633\u0627\u062E\u062A: ${latest.error || '\u0646\u0627\u0645\u0634\u062E\u0648\u0636'}`;
+            msg.style.color = latest.status === 'done' ? '#4ade80' : '#ef4444';
+            loadCorpusRegistry();
+            return;
+          }
+        }
+        if (attempts < 120) setTimeout(poll, 2000);
+        else { msg.textContent = '\u26A0\uFE0F \u0645\u0647\u0644\u062A \u0627\u0646\u062A\u0638\u0627\u0631 \u062A\u0645\u0627\u0645 \u0634\u062F \u2014 \u0628\u0631\u0627\u06CC \u0646\u062A\u06CC\u062C\u0647 \u0628\u0647 registry \u0646\u06AF\u0627\u0647 \u06A9\u0646\u06CC\u062F'; msg.style.color = 'var(--dim)'; }
+      };
+      setTimeout(poll, 2000);
+    } else {
+      msg.textContent = '\u274C ' + (d.error || d.message || '\u062E\u0637\u0627');
+      msg.style.color = '#ef4444';
+    }
+  } catch (e) {
+    msg.textContent = '\u274C \u062E\u0637\u0627: ' + e.message;
+    msg.style.color = '#ef4444';
+  }
+}
+
+async function loadCorpusRegistry() {
+  const reg = await fetchAPI('/api/corpus/registry');
+  const el = document.getElementById('corpusRegistry');
+  if (!el) return;
+  if (reg && reg.corpora && reg.corpora.length) {
+    el.innerHTML = '<table><thead><tr><th>\u0646\u0627\u0645</th><th>\u0648\u0638\u0639\u06CC\u062A</th><th>\u0631\u06A9\u0648\u0631\u062F\u0647\u0627</th><th>\u0633\u0627\u062E\u062A\u0647\u200C\u0634\u062F\u0647</th><th>\u0645\u0633\u06CC\u0631</th></tr></thead><tbody>' +
+      reg.corpora.map(c =>
+        `<tr><td>${escHtml(c.name||'')}</td>
+        <td>${c.status==='done'?'<span class="badge ok">\u0627\u0645\u0627\u062F\u0647</span>':c.status==='building'?'<span class="badge warn">\u062F\u0631 \u0647\u0627\u0644 \u0633\u0627\u062E\u062A</span>':'<span class="badge err">'+escHtml(c.status||'')+'</span>'}</td>
+        <td>${faNum(c.record_count||0)}</td>
+        <td>${(c.created_at||'').substring(0,19).replace('T',' ')}</td>
+        <td style="font-size:11px;direction:ltr">${escHtml(c.out_dir||'')}</td></tr>`
+      ).join('') + '</tbody></table>';
+  } else {
+    el.innerHTML = '<div class="empty" style="font-size:12px">\u0647\u0646\u0648\u0632 \u067E\u06CC\u06A9\u0631\u0647 \u0627\u0633\u062A\u0627\u0646\u062F\u0627\u0631\u062F\u06CC \u062A\u0628\u062A \u0646\u0634\u062F\u0647</div>';
   }
 }
 

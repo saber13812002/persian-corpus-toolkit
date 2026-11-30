@@ -50,11 +50,12 @@ BACKUP:  /home/saber/backups/  (thesaurus-<TS>.db + pct-deploy-<TS>.tar.gz)
 ```bash
 cd backend && python -m unittest test_api test_projects test_dashboard \
   test_knowledge_api test_word_factory test_dump test_work_registry test_queue \
-  test_corpus_builder test_studio_api test_api_contract test_eitaa -v \
-  # 256 تست (رگرسیون کامل)
+  test_corpus_builder test_studio_api test_api_contract test_eitaa \
+  test_datasets_corpus -v \
+  # 282 تست (رگرسیون کامل)
 ```
 
-- **200 تست**: `test_api.py` (8، فاز۱/۲ + پروژه)، `test_projects.py` (9، جریان CRUD)،
+- **272 تست**: `test_api.py` (8، فاز۱/۲ + پروژه)، `test_projects.py` (9، جریان CRUD)،
   `test_dashboard.py` (22، auth A01-A08 + داشبورد D01-D07)، `test_knowledge_api.py`
   (40، KB-01..KB-14 — PCM-14B)، `test_word_factory.py` (27، WF-01..WF-13 + on_stage
   PCM-15)، `test_dump.py` (26، D01..D15 — قرارداد Dump `d-1`، PCM-14C.3)،
@@ -64,7 +65,9 @@ cd backend && python -m unittest test_api test_projects test_dashboard \
   `test_studio_api.py` (7، S-01..S-04 — استودیو: فهرست بچ‌ها + paused +
   counters + رجیستری اسناد، PCM-17)، `test_api_contract.py` (18،
   CT-01..CT-06 — قرارداد OpenAPI spec ↔ app زنده، PCM-19)، `test_eitaa.py`
-  (8، EA-01..EA-08 — کراول کانال ایتا، PCM-EITAA).
+  (8، EA-01..EA-08 — کراول کانال ایتا، PCM-EITAA)، `test_datasets_corpus.py`
+  (26، DI-01..DI-09 + DC-01..DC-05 — دیتاست یکپارچه + پیکره‌ی استاندارد
+  c-1، PCM-DATASETS).
 - **PCM-12.3 (رفع F-01):** هر سه ماژول اول `import pct_test_support` می‌کنند که
   یک DB موقت **مشترک** می‌سازد و `PCT_DB`/`PCT_DASHBOARD_PASSWORD` را **قبل از**
   `import server` ست می‌کند؛ سپس هر کلاس در `setUp` با
@@ -90,9 +93,15 @@ cd backend && python -m unittest test_api test_projects test_dashboard \
 - `knowledge_api.py` — Work Registry (PCM-14D): جدول‌های `knowledge_works`/
   `knowledge_editions`/`knowledge_volumes` + scopeهای `work/edition/volume` متادیتا
   + `/api/knowledge/metadata/resolve` (سند: `docs/PCM-14D-WORK-REGISTRY.md`).
-- `docs/openapi/` — مشخصه‌های OpenAPI (PCM-14D + PCM-15؛ 19 operation) + راهنمای
-  اپراتور (PCM-19) · `.gitlab-ci.yml` — CI فقط تست (رگرسیون 200 + چک OpenAPI +
-  نمونه کلاینت؛ **بدون job deploy**؛ `deploy/pcm19_openapi_check.py`).
+- `datasets_api.py` — دیتاست یکپارچه + پیکره‌ی استاندارد (PCM-DATASETS): جدول‌های
+  `unified_dataset`/`unified_dataset_runs`/`corpus_registry` + 5 endpoint
+  (integrate/list/runs/build/registry) + source adapterها (5 منبع) +
+  corpus build worker (thread) · `integrate_dump.py` — generator Dump ترکیبی
+  از `unified_dataset` (سازگار با `factory.corpus.build_corpus` و `validate_dump`).
+- `docs/openapi/` — مشخصه‌های OpenAPI (PCM-14D + PCM-15 + PCM-20.9 +
+  PCM-DATASETS؛ 36 operation) + راهنمای اپراتور (PCM-19) ·
+  `.gitlab-ci.yml` — CI فقط تست (رگرسیون 282 + چک OpenAPI + نمونه کلاینت؛
+  **بدون job deploy**؛ `deploy/pcm19_openapi_check.py`).
 - داشبورد: HTML+JS تک‌صفحه‌ای بدون framework در `dashboard/index.html`؛ همه‌ی
   fetchها `credentials: same-origin` و 401 → overlay ورود.
 
@@ -135,6 +144,7 @@ cd backend && python -m unittest test_api test_projects test_dashboard \
 | **PCM-STUDIO-SCHEMA-FIX** رفع خطای 500 «نسخه جدید» در استودیو: `schema_id` قبلاً `sv-<version>` بود ولی version هر کالکشن را جدا می‌شمارد و PK جهانی است → اولین schema کالکشن دوم با `sv-0001` کالکشن اول کلاژن می‌زد → `IntegrityError` → 500. اصلاح: `schema_id = sv-<sha8(collection:version)>` (دسته‌مند + جهانی) + تست مسیر کامل دومین کالکشن (schema→upload→process→validate→approve) | ✅ (PF-C01.2 + 39 تست test_pipeline + رگرسیون 243 سبز؛ commit 42c8185؛ بدون deploy) |
 | **PCM-EXT-10.1** حد نسبی توقف + رفع «محتوای صفحهٔ قبلی روی صفحهٔ جدید» (hash mode): (۱) `stop_number` از «عدد مطلق مقیاس سایت» (hash = سوره×10000+entry → 20000/30000/…) به «N صفحهٔ دیگر از همین‌جا» — `stopBaseline = pageNumberOf(cursor_url)` هنگام شروع/ادامه + re-anchor هنگام تغییر عدد + `n > baseline + stopAt` (دقیقاً N صفحه) + پیام شفاف با لنگر/عدد فعلی + سازگاری دو-argumentی (legacy مطلق)؛ (۲) ریشهٔ باگ hash: تغییر hash = same-document و re-renderِ AJAX بعد از صبرِ ثابت (~4.6s) → extract متن آیهٔ قبلی را می‌خواند؛ اصلاح: `lastTextSig` (امضای css/xpath، url/hash_param خنثی) در `pctRun` → `prevSig`+`waitHash` به content script → `waitHashRender` (تا تغییر متن DOM، max 8s) قبل از extract + `prevTextSig` در startReading (آزمایش = امضای صفحهٔ آزمایش؛ ادامه = lastTextSig ذخیره‌شده) + label/hint نسبی + manifest v3.14 (بدون تغییر backend) | ✅ (8 تست جدید relstop/textValuesSig در test_next.js؛ بدون deploy — reload اکستنشن؛ سند: docs/EXT-NEXT-PAGE-METHODS.md) |
 | **PCM-EITAA** کراول کانال ایتا (متن + کاتالوگ رسانه، بدون دانلود فایل): `corpus/scrape_eitaa.py` (walk صفحه‌به‌صفحه `?before=N` از anchor `eme_messages_more`، `parse_channel`/`parse_posts` قرارداد ۱۱ فیلدی + `crawl_channel` + CLI `--parse-only`) + جدول‌های افزایشی `eitaa_channels`/`eitaa_posts` + ۸ endpoint `/api/eitaa/*` (channel/submit با frontier صف `eitaa_page`/seed/pending/crawl-status/stats/posts/reset) + fixtureهای زندهٔ page1/oldest | ✅ (8 تست EA + 10 تست T + رگرسیون کامل 256 سبز؛ بدون deploy؛ سند: docs/EITAA-CHANNEL-CRAWL-REPORT.md) |
+| **PCM-DATASETS** دیتاست یکپارچه + پیکره‌ی استاندارد (c-1): `datasets_api.py` (5 endpoint: integrate/list/runs/build/registry) + 5 source adapter (stackexchange/khamenei/project_pages/eitaa/word_factory) + `integrate_dump.py` (generator Dump ترکیبی از `unified_dataset`، سازگار با `factory.corpus.build_corpus`) + جدول‌های افزایشی `unified_dataset`/`unified_dataset_runs`/`corpus_registry` + تب داشبورد «دیتاست‌ها» + کارت‌های پیکره‌ی c-1/registry + OpenAPI (5 operation) | ✅ (26 تست DI-01..DI-09 + DC-01..DC-05 + رگرسیون 215 سبز (10 skip) + WF-12/D-12 isolation سبز؛ بدون deploy؛ سند: docs/openapi/pcm-datasets-corpus.openapi.yaml) |
 
 گزارش‌ها: `گزارش-PCM-0X.md` (۱۱ بخش: وضعیت قبل، طراحی، مهاجرت، فایل/API، تست،
 نتیجه production، SHA+لینک، git status، بکاپ/rollback، موارد باقی‌مانده، روش تست دستی).

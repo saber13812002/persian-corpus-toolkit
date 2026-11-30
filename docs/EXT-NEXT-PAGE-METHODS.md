@@ -1,4 +1,4 @@
-# روش‌های «صفحه بعد» اکستنشن — PCM-EXT-01/02/03/04/08/09/10/10.1 (v3.7/3.8/3.9/3.10/3.11/3.12/3.13/3.14)
+# روش‌های «صفحه بعد» اکستنشن — PCM-EXT-01/02/03/04/08/09/10/10.1/11 (v3.7/3.8/3.9/3.10/3.11/3.12/3.13/3.14/3.15)
 
 اکستنشن «Persian Corpus Crawler» برای پیدا کردن صفحه بعدی ۶ روش دارد. روش انتخابی
 به‌صورت یک string در فیلد `next_param` پروژه ذخیره می‌شود و `next_mode` همیشگی
@@ -301,9 +301,44 @@ pageNumberOf/stop — جمع کل 84) + `backend/test_projects.py`
 (PathNumberUrlTests: PN-01..PN-05 پذیرش spec در create/update + صفحات
 عدد-متفاوت متفاوت + dedup + cursor) + رگرسیون کامل 248.
 
+## لنگر مسیر ID + تحمل گپ (v3.15 / PCM-EXT-11)
+
+### مشکل
+سایت‌های Stack Exchange با «انتقال canonical» بین استک‌ها، کراولر را از سایت
+می‌اندازند: یک سوال در philosophy ممکن است به psychology منتقل شود. کراولر قبلی
+آدرس بعدی را از **آدرسی که براوزر روی آن فرود آمد** می‌ساخت — پس بعد از
+relocation، به استک دیگر می‌رفت و می‌ایستاد. همچنین hash قدیمی (`#9471`)
+روی آدرس بعدی می‌ماند و dedup content-hash را درگیر می‌کرد.
+
+### راه‌حل
+- **لنگر قفل‌شده** (`deriveWalkAnchor`): از آدرس شروع، host + prefix + شماره
+  استخراج می‌شود. آدرس‌های بعدی **فقط از لنگر** ساخته می‌شوند
+  (`nextUrlForAnchor`)، نه از آدرس فرود آمده.
+- **تشخیص گپ** (`urlMatchesWalk`): اگر صفحه بر host دیگری فرود آمد یا ID
+  مورد انتظار نبود، gap است — `gapStreak` افزایش می‌یابد و **ادامه می‌دهیم**.
+- **حد گپ**: `GAP_TOLERANCE = 15` (سکوت)، `END_THRESHOLD = 100` (توقف واقعی
+  = پایان توالی ID).
+- **حذف hash**: روش‌های عددی (param/number/pathNumber/regex) hash را از آدرس
+  بعدی حذف می‌کنند (`next.hash = ''`).
+- **غیرفعال‌سازی قواعد توقف قدیمی در walk-mode**: `emptyStreak >= 2` و
+  `sameStreak >= 10` در walk-mode اعمال نمی‌شوند — فقط END_THRESHOLD.
+
+### تغییرات
+- `background.js`: `deriveWalkAnchor`، `nextUrlForAnchor`، `urlMatchesWalk`،
+  `GAP_TOLERANCE`، `END_THRESHOLD`، `gapStreak` در `pctRun`، حذف hash در
+  `advanceUrl`.
+- `manifest.json`: 3.14 → 3.15.
+- **backend تغییر ندارد** — بدون deploy، فقط reload اکستنشن.
+
+### تست‌ها
+`extension/test_next.js` — 18 تست WalkAnchorTests (anchor derivation برای
+pathNumber/number/regex، nextUrlForAnchor، urlMatchesWalk true/false، hash
+stripping، gap thresholds، null برای next-link/hash/param، no-numeric-segment).
+جمع کل: 110 تست (111 با 1 pre-existing failure).
+
 ## تست بدون مرورگر
 ```bash
-node extension/test_next.js     # تست‌های ۶ روش پیشروی + حد عددی + تکرار محتوا + hash + path-number
+node extension/test_next.js     # تست‌های ۶ روش پیشروی + حد عددی + تکرار محتوا + hash + path-number + walk anchor
 node extension/test_hash_next.js# DOM تست: کشف دکمهٔ «آیه بعد» (PCM-EXT-08)
 node extension/test_popup.js    # رگرسیون popup (T03..T11)
 ```

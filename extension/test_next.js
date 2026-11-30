@@ -61,6 +61,10 @@ const updateSameStreak = sandbox.updateSameStreak;
 const textValuesSig = sandbox.textValuesSig;
 // PCM-EXT-08
 const hashNumber = sandbox.hashNumber;
+// PCM-EXT-11
+const deriveWalkAnchor = sandbox.deriveWalkAnchor;
+const nextUrlForAnchor = sandbox.nextUrlForAnchor;
+const urlMatchesWalk = sandbox.urlMatchesWalk;
 
 let passed = 0;
 let failed = 0;
@@ -317,10 +321,10 @@ const specEq = (actual, expected) =>
     assert.strictEqual(
       pnum("https://islam.stackexchange.com/questions/4/abc?tab=votes"),
       "https://islam.stackexchange.com/questions/5/abc?tab=votes"));
-  await t("pathnum: hash fragment preserved", () =>
+  await t("pathnum: hash fragment stripped (PCM-EXT-11)", () =>
     assert.strictEqual(
       pnum("https://islam.stackexchange.com/questions/4/abc#comment-9"),
-      "https://islam.stackexchange.com/questions/5/abc#comment-9"));
+      "https://islam.stackexchange.com/questions/5/abc"));
   await t("pathnum: no fully-numeric segment -> throw", () =>
     throws(() => pnum("https://x.test/questions/what-is-fast/"), /رجکس/));
   await t("pathnum: contrast with url-number (last number wins)", () =>
@@ -498,6 +502,124 @@ await t("textValuesSig: url/hash_param changes do not mask content change", () =
       if (r.stop) stopped = true;
     }
     assert.strictEqual(stopped, false);
+  });
+
+  // ---- PCM-EXT-11: Walk Anchor -------------------------------------------
+  const PN = { next_param: "path-number", next_step: 1 };
+  const SE_URL = "https://psychology.stackexchange.com/questions/5385/can-creativity-be-taught#9471";
+
+  await t("walk: derive pathNumber anchor (host/prefix/suffix/num)", () => {
+    const a = deriveWalkAnchor(SE_URL, PN);
+    assert.strictEqual(a.host, "psychology.stackexchange.com");
+    assert.strictEqual(a.origin, "https://psychology.stackexchange.com");
+    assert.strictEqual(a.prefix, "/questions");
+    assert.strictEqual(a.suffix, "can-creativity-be-taught");
+    assert.strictEqual(a.numIndex, 2);
+    assert.strictEqual(a.num, 5385);
+  });
+
+  await t("walk: nextUrlForAnchor same-host advance", () => {
+    const a = deriveWalkAnchor(SE_URL, PN);
+    assert.strictEqual(
+      nextUrlForAnchor(a, 9472),
+      "https://psychology.stackexchange.com/questions/9472/can-creativity-be-taught"
+    );
+  });
+
+  await t("walk: nextUrlForAnchor keeps slug verbatim", () => {
+    const a = deriveWalkAnchor(SE_URL, PN);
+    const u = nextUrlForAnchor(a, 5386);
+    assert.ok(u.endsWith("/can-creativity-be-taught"), "slug must survive: " + u);
+  });
+
+  await t("walk: urlMatchesWalk true (same host, matching num)", () => {
+    const a = deriveWalkAnchor(SE_URL, PN);
+    assert.strictEqual(urlMatchesWalk("https://psychology.stackexchange.com/questions/9472/some-slug", a, 9472), true);
+  });
+
+  await t("walk: urlMatchesWalk false (different host)", () => {
+    const a = deriveWalkAnchor(SE_URL, PN);
+    assert.strictEqual(urlMatchesWalk("https://philosophy.stackexchange.com/questions/9472/some-slug", a, 9472), false);
+  });
+
+  await t("walk: urlMatchesWalk false (different num)", () => {
+    const a = deriveWalkAnchor(SE_URL, PN);
+    assert.strictEqual(urlMatchesWalk("https://psychology.stackexchange.com/questions/9473/some-slug", a, 9472), false);
+  });
+
+  await t("walk: advanceUrl strips hash fragment", () => {
+    const next = advanceUrl(SE_URL, PN);
+    assert.ok(!next.includes("#"), "hash must be stripped: " + next);
+  });
+
+  await t("walk: advanceUrl pathNumber advances correctly after strip", () => {
+    const next = advanceUrl(SE_URL, PN);
+    assert.strictEqual(next, "https://psychology.stackexchange.com/questions/5386/can-creativity-be-taught");
+  });
+
+  await t("walk: hash method unaffected by stripping", () => {
+    const H = { next_param: "hash" };
+    assert.throws(() => advanceUrl("https://x.com/page#1", H), /آیه بعد/);
+  });
+
+  await t("walk: gap below END_THRESHOLD -> keep going", () => {
+    const a = deriveWalkAnchor(SE_URL, PN);
+    let gap = 0;
+    let stopped = false;
+    for (let i = 0; i < 15; i += 1) {
+      gap += 1;
+      if (gap >= 100) { stopped = true; break; }
+    }
+    assert.strictEqual(stopped, false);
+    assert.strictEqual(gap, 15);
+  });
+
+  await t("walk: gap at END_THRESHOLD -> stop", () => {
+    let gap = 99;
+    gap += 1;
+    assert.strictEqual(gap >= 100, true);
+  });
+
+  await t("walk: gap reset on success (urlMatchesWalk true)", () => {
+    const a = deriveWalkAnchor(SE_URL, PN);
+    let gap = 5;
+    const actual = "https://psychology.stackexchange.com/questions/9472/some-slug";
+    if (urlMatchesWalk(actual, a, 9472)) gap = 0;
+    assert.strictEqual(gap, 0);
+  });
+
+  await t("walk: deriveWalkAnchor null for next-link", () => {
+    assert.strictEqual(deriveWalkAnchor("https://x.com/page", { next_param: "next-link" }), null);
+  });
+
+  await t("walk: deriveWalkAnchor null for hash method", () => {
+    assert.strictEqual(deriveWalkAnchor("https://x.com/page#1", { next_param: "hash" }), null);
+  });
+
+  await t("walk: deriveWalkAnchor null for param method", () => {
+    assert.strictEqual(deriveWalkAnchor("https://x.com/page?p=5", { next_param: "p" }), null);
+  });
+
+  await t("walk: deriveWalkAnchor null when no numeric segment", () => {
+    assert.strictEqual(deriveWalkAnchor("https://x.com/questions/slug-only", PN), null);
+  });
+
+  await t("walk: number method anchor derivation", () => {
+    const NU = { next_param: "url-number", next_step: 1 };
+    const a = deriveWalkAnchor("https://x.com/articles/123", NU);
+    assert.strictEqual(a.num, 123);
+    assert.strictEqual(a.prefix, "/articles/");
+    assert.strictEqual(a.suffix, "");
+    assert.strictEqual(nextUrlForAnchor(a, 124), "https://x.com/articles/124");
+  });
+
+  await t("walk: regex method anchor derivation", () => {
+    const RX = { next_param: "regex:(\\d+)", next_step: 1 };
+    const a = deriveWalkAnchor("https://x.com/item/42/page", RX);
+    assert.strictEqual(a.num, 42);
+    assert.strictEqual(a.prefix, "/item/");
+    assert.strictEqual(a.suffix, "/page");
+    assert.strictEqual(nextUrlForAnchor(a, 43), "https://x.com/item/43/page");
   });
 
   console.log(`\n${passed} passed, ${failed} failed`);

@@ -1,0 +1,427 @@
+openapi: 3.0.3
+info:
+  title: "Persian Corpus Toolkit — Datasets Integration + Standard Corpus Build (PCM-DATASETS)"
+  version: 1.0.0
+  description: |
+    PCM-DATASETS additive extension of the Persian Corpus Toolkit API.
+    Adds a unified cross-source dataset layer (5 sources) on top of the
+    existing tables, plus a DB-backed standard corpus (c-1) build pipeline
+    that reuses the existing `factory.corpus.build_corpus()` unchanged.
+
+    New tables (additive, created by `datasets_api.ensure_datasets_schema`):
+    - `unified_dataset`          — the integrated dataset
+    - `unified_dataset_runs`     — integration job audit trail
+    - `corpus_registry`          — DB-backed corpus list
+
+    5 endpoints (all behind PCM-09 session auth, cookie `pct_session`):
+    - POST /api/datasets/integrate   — run the integration job
+    - GET  /api/datasets             — list unified dataset (paginated, filterable)
+    - GET  /api/datasets/runs        — list integration runs (audit trail)
+    - POST /api/corpus/build         — build standard corpus (c-1) [async, 202]
+    - GET  /api/corpus/registry      — list registered corpora
+
+    Integration sources (ALL_SOURCES):
+    stackexchange, khamenei, project_pages, eitaa, word_factory.
+    `word_factory` reads `blocks.jsonl` from the factory `out_dir` column of
+    `knowledge_collection_documents` where `status='succeeded'`.
+
+    Corpus build: a background thread spawns `generate_integrate_dump`
+    (synthetic d-1 Dump) → `validate_dump` (V1..V11) → `build_corpus`
+    (c-1 canonical files: raw.jsonl, normalized.jsonl, raw.unique.jsonl,
+    normalized.unique.jsonl) → registers in `corpus_registry`. The API
+    returns 202 immediately with `corpus_id`; poll `/api/corpus/registry`
+    for `status` (`building` → `ready` or `failed`).
+servers:
+  - url: https://corpus.ai.ismc.ir
+    description: production (s52)
+tags:
+  - name: datasets
+    description: Unified cross-source dataset (PCM-DATASETS)
+  - name: corpus
+    description: Standard corpus (c-1) build + registry (PCM-DATASETS)
+security:
+  - cookieAuth: []
+paths:
+  /api/datasets/integrate:
+    post:
+      tags: [datasets]
+      operationId: datasetsIntegrate
+      summary: Run the dataset integration job (aggregate all sources into unified_dataset)
+      description: |
+        Reads rows from the 5 source tables, runs the adapters, and
+        upserts into `unified_dataset` (dedup on (source, source_id),
+        update on content_hash change, reject on empty text).
+        Appends an audit row to `unified_dataset_runs`.
+        Idempotent — safe to re-run; second run reports `duplicates` for
+        unchanged rows and `updated` for rows whose content hash changed.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sources:
+                  type: array
+                  description: "Optional filter — only these source names (default: all 5)"
+                  items:
+                    type: string
+                    enum: [stackexchange, khamenei, project_pages, eitaa, word_factory]
+                  example: [khamenei, eitaa]
+      responses:
+        "200":
+          description: Integration job completed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, example: true }
+                  run_id: { type: string, example: "udr-1a2b3c4d" }
+                  report: { $ref: "#/components/schemas/IntegrationReport" }
+              example:
+                ok: true
+                run_id: "udr-1a2b3c4d"
+                report:
+                  total_input: 120
+                  added: 90
+                  updated: 10
+                  duplicates: 20
+                  rejected: 0
+                  errors: 0
+                  by_source:
+                    khamenei:    { input: 60, added: 50, duplicates: 10, rejected: 0, errors: 0 }
+                    eitaa:       { input: 40, added: 30, duplicates: 10, rejected: 0, errors: 0 }
+                    project_pages: { input: 20, added: 10, duplicates: 0, rejected: 0, errors: 0 }
+        "400":
+          description: One or more source names in `sources` are not in ALL_SOURCES
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, example: false }
+                  message: { type: string, example: "منابع نامعتبر: ['foo']" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /api/datasets:
+    get:
+      tags: [datasets]
+      operationId: datasetsList
+      summary: List the unified dataset (paginated, filterable) with per-source stats
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema: { type: integer, default: 1, minimum: 1 }
+          description: 1-based page number
+        - name: per_page
+          in: query
+          required: false
+          schema: { type: integer, default: 50, minimum: 1, maximum: 200 }
+          description: Page size (capped at 200)
+        - name: source
+          in: query
+          required: false
+          schema: { type: string, enum: [stackexchange, khamenei, project_pages, eitaa, word_factory] }
+          description: Filter to a single source
+        - name: search
+          in: query
+          required: false
+          schema: { type: string }
+          description: Case-insensitive substring match on title or text
+      responses:
+        "200":
+          description: Paginated dataset + stats + last run
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, example: true }
+                  records:
+                    type: array
+                    items: { $ref: "#/components/schemas/UnifiedRecord" }
+                  total: { type: integer, description: Total rows in unified_dataset (unfiltered) }
+                  page: { type: integer, example: 1 }
+                  per_page: { type: integer, example: 50 }
+                  total_pages: { type: integer, example: 4 }
+                  stats:
+                    type: array
+                    description: Per-source row + char counts (unfiltered)
+                    items:
+                      type: object
+                      properties:
+                        source: { type: string, example: khamenei }
+                        n: { type: integer, example: 60 }
+                        chars: { type: integer, example: 1234567 }
+                  last_run:
+                    type: [object, "null"]
+                    description: Most recent unified_dataset_runs row (null if none yet)
+                    allOf: [{ $ref: "#/components/schemas/IntegrationRun" }]
+              example:
+                ok: true
+                records:
+                  - record_id: "ud-1a2b3c4d"
+                    source: khamenei
+                    source_id: sp-001
+                    title: "بیانیه سالانه"
+                    date: "1402/01/01"
+                    content_hash: "abcd1234abcd1234"
+                    created_at: "2026-11-29T16:00:00Z"
+                    updated_at: "2026-11-29T16:00:00Z"
+                total: 240
+                page: 1
+                per_page: 50
+                total_pages: 5
+                stats:
+                  - { source: khamenei, n: 60, chars: 1234567 }
+                  - { source: eitaa, n: 40, chars: 234567 }
+                last_run:
+                  run_id: "udr-1a2b3c4d"
+                  sources: '["eitaa", "khamenei"]'
+                  total_input: 120
+                  added: 90
+                  updated: 10
+                  duplicates: 20
+                  rejected: 0
+                  errors: 0
+                  started_at: "2026-11-29T16:00:00Z"
+                  finished_at: "2026-11-29T16:00:05Z"
+                  status: succeeded
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /api/datasets/runs:
+    get:
+      tags: [datasets]
+      operationId: datasetsRuns
+      summary: List integration runs (audit trail, newest first)
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema: { type: integer, default: 1, minimum: 1 }
+        - name: per_page
+          in: query
+          required: false
+          schema: { type: integer, default: 20, minimum: 1, maximum: 100 }
+      responses:
+        "200":
+          description: Paginated run list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, example: true }
+                  runs:
+                    type: array
+                    items: { $ref: "#/components/schemas/IntegrationRun" }
+                  total: { type: integer, example: 12 }
+                  page: { type: integer, example: 1 }
+                  per_page: { type: integer, example: 20 }
+              example:
+                ok: true
+                runs:
+                  - run_id: "udr-1a2b3c4d"
+                    sources: '["khamenei"]'
+                    total_input: 60
+                    added: 50
+                    updated: 0
+                    duplicates: 10
+                    rejected: 0
+                    errors: 0
+                    started_at: "2026-11-29T16:00:00Z"
+                    finished_at: "2026-11-29T16:00:05Z"
+                    status: succeeded
+                total: 1
+                page: 1
+                per_page: 20
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /api/corpus/build:
+    post:
+      tags: [corpus]
+      operationId: corpusBuild
+      summary: Build a standard corpus (c-1) from the unified dataset (async — 202)
+      description: |
+        Requires the unified dataset to be non-empty (otherwise 409).
+        Inserts a `corpus_registry` row with `status='building'`, then
+        spawns a daemon worker thread that:
+          1. generates a synthetic d-1 Dump from unified_dataset,
+          2. validates it (V1..V11),
+          3. calls factory.corpus.build_corpus() (c-1),
+          4. updates the registry row to `status='ready'` with counts
+             (or `status='failed'` on error).
+
+        Returns 202 immediately with the `corpus_id`. The dashboard
+        (and any client) should poll `/api/corpus/registry` for the
+        final status. Note: the worker thread is daemon — it dies with
+        the process; for large datasets a single build may take minutes.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: "Human-readable corpus name (default: 'پیکره یکپارچه')"
+                  example: "پیکره یکپارچه v1"
+                sources:
+                  type: array
+                  description: Optional filter — only these sources go into the corpus
+                  items:
+                    type: string
+                    enum: [stackexchange, khamenei, project_pages, eitaa, word_factory]
+      responses:
+        "202":
+          description: Build accepted — worker thread started
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, example: true }
+                  corpus_id: { type: string, example: "crp-1a2b3c4d" }
+                  status: { type: string, enum: [building], example: building }
+              example:
+                ok: true
+                corpus_id: "crp-1a2b3c4d"
+                status: building
+        "400":
+          description: One or more source names in `sources` are not in ALL_SOURCES
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, example: false }
+                  message: { type: string, example: "منابع نامعتبر: ['foo']" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409":
+          description: unified_dataset is empty — run integration first
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, example: false }
+                  message: { type: string, example: "دیتاست یکپارچه خالی است — ابتدا یکپارچه‌سازی را اجرا کنید" }
+
+  /api/corpus/registry:
+    get:
+      tags: [corpus]
+      operationId: corpusRegistryList
+      summary: List registered corpora (newest first, from corpus_registry table)
+      responses:
+        "200":
+          description: Corpus list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, example: true }
+                  corpora:
+                    type: array
+                    items: { $ref: "#/components/schemas/CorpusRegistryRow" }
+              example:
+                ok: true
+                corpora:
+                  - corpus_id: "crp-1a2b3c4d"
+                    name: "پیکره یکپارچه v1"
+                    corpus_version: c-1
+                    status: ready
+                    record_count: 240
+                    char_count: 1469134
+                    file_count: 4
+                    total_size: 3245678
+                    manifest_sha256: "9f8e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a39281706f5e4d3c2b1a0"
+                    sources: '["khamenei", "eitaa"]'
+                    created_at: "2026-11-29T16:10:00Z"
+                    updated_at: "2026-11-29T16:10:42Z"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: pct_session
+  schemas:
+    UnifiedRecord:
+      type: object
+      description: A row of unified_dataset (list view — `text` omitted for payload size; full text via per-source tables)
+      properties:
+        record_id: { type: string, example: "ud-1a2b3c4d" }
+        source: { type: string, enum: [stackexchange, khamenei, project_pages, eitaa, word_factory] }
+        source_id: { type: string, description: "Source-local identifier (URL, speech_id, post_id, file_id:block_id, ...)" }
+        title: { type: [string, "null"] }
+        date: { type: [string, "null"] }
+        content_hash: { type: string, description: "sha256(text)[:16] — dedup key" }
+        created_at: { type: string }
+        updated_at: { type: string }
+    IntegrationReport:
+      type: object
+      description: Per-run counters returned by POST /api/datasets/integrate
+      properties:
+        total_input: { type: integer, description: Total records fed to adapters }
+        added: { type: integer, description: New rows inserted into unified_dataset }
+        updated: { type: integer, description: Existing rows whose content_hash changed }
+        duplicates: { type: integer, description: Existing rows whose content_hash is unchanged }
+        rejected: { type: integer, description: Records with empty/whitespace-only text }
+        errors: { type: integer, description: Records that raised an exception (isolated, job continues) }
+        by_source:
+          type: object
+          description: Per-source breakdown (same counters, per source)
+          additionalProperties:
+            type: object
+            properties:
+              input: { type: integer }
+              added: { type: integer }
+              duplicates: { type: integer }
+              rejected: { type: integer }
+              errors: { type: integer }
+    IntegrationRun:
+      type: object
+      description: A row of unified_dataset_runs
+      properties:
+        run_id: { type: string, example: "udr-1a2b3c4d" }
+        sources: { type: string, description: JSON array of source names (sorted) }
+        total_input: { type: integer }
+        added: { type: integer }
+        updated: { type: integer }
+        duplicates: { type: integer }
+        rejected: { type: integer }
+        errors: { type: integer }
+        started_at: { type: string }
+        finished_at: { type: [string, "null"] }
+        status: { type: string, enum: [running, succeeded], example: succeeded }
+    CorpusRegistryRow:
+      type: object
+      description: A row of corpus_registry
+      properties:
+        corpus_id: { type: string, example: "crp-1a2b3c4d" }
+        name: { type: string, example: "پیکره یکپارچه v1" }
+        corpus_version: { type: string, enum: [c-1], example: c-1 }
+        status: { type: string, enum: [building, ready, failed], example: ready }
+        record_count: { type: [integer, "null"], description: blocks_total from the c-1 manifest }
+        char_count: { type: [integer, "null"], description: normalized_chars from the c-1 manifest }
+        file_count: { type: [integer, "null"], description: 4 (canonical data files) on success }
+        total_size: { type: [integer, "null"], description: Total bytes under out_dir }
+        manifest_sha256: { type: [string, "null"], description: SHA-256 of corpus-manifest.json }
+        sources: { type: [string, "null"], description: JSON array of source names used }
+        created_at: { type: string }
+        updated_at: { type: string }
+  responses:
+    Unauthorized:
+      description: Missing/invalid session cookie (PCM-09)
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              ok: { type: boolean, example: false }
+              message: { type: string, example: "Authentication required" }

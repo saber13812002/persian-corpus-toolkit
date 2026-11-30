@@ -525,6 +525,67 @@ function updateSameStreak(sameStreak, lastSig, sig) {
   return { streak, stop: streak >= SAME_PAGE_LIMIT };
 }
 
+// PCM-EXT-11: walk anchor — Stack Exchange و سایت‌های مشابه با «انتقال
+// canonical» بین استک‌ها کراولر را از سایت می‌اندازند. راه‌حل: آدرس بعدی را
+// از یک لنگرِ قفل‌شده (host + prefix + شماره) می‌سازیم، نه از آدرسی که
+// براوزر روی آن فرود آمد. با گپ (IDهای غیاب/انتقال‌شده) ادامه می‌دهیم.
+const GAP_TOLERANCE = 15;
+const END_THRESHOLD = 100;
+
+function deriveWalkAnchor(url, project) {
+  let u;
+  try { u = new URL(url); } catch (_) { return null; }
+  const spec = parseNextSpec(project);
+  if (spec.kind === 'nextLink' || spec.kind === 'hash') return null;
+  const host = u.host;
+  const origin = u.origin;
+  if (spec.kind === 'param') return null;
+  let prefix = '';
+  let suffix = '';
+  let numIndex = -1;
+  let num = null;
+  if (spec.kind === 'pathNumber') {
+    const segs = u.pathname.split('/');
+    for (let i = 0; i < segs.length; i += 1) {
+      if (/^\d+$/.test(segs[i])) { numIndex = i; num = parseInt(segs[i], 10); break; }
+    }
+    if (numIndex < 0) return null;
+    prefix = segs.slice(0, numIndex).join('/');
+    suffix = segs.slice(numIndex + 1).join('/');
+  } else {
+    const m = u.pathname.match(/\d+/);
+    if (!m) return null;
+    num = parseInt(m[0], 10);
+    prefix = u.pathname.slice(0, m.index);
+    suffix = u.pathname.slice(m.index + m[0].length);
+  }
+  return { host, origin, prefix, suffix, numIndex, num };
+}
+
+function nextUrlForAnchor(anchor, num) {
+  if (!anchor || num == null) return null;
+  if (anchor.numIndex >= 0) {
+    // prefix already starts with '/' (e.g. '/questions') or is ''
+    const segs = anchor.prefix ? anchor.prefix.split('/').filter(Boolean) : [];
+    segs.push(String(num));
+    const tail = (anchor.suffix || '').split('/').filter(Boolean);
+    return anchor.origin + '/' + segs.concat(tail).join('/');
+  }
+  return anchor.origin + anchor.prefix + String(num) + anchor.suffix;
+}
+
+function urlMatchesWalk(actualUrl, anchor, num) {
+  if (!anchor || num == null) return false;
+  let u;
+  try { u = new URL(actualUrl); } catch (_) { return false; }
+  if (u.host !== anchor.host) return false;
+  if (anchor.numIndex >= 0) {
+    const segs = u.pathname.split('/');
+    return segs[anchor.numIndex] === String(num);
+  }
+  return u.pathname.indexOf(String(num)) >= 0;
+}
+
 function advanceUrl(url, project) {
   const spec = parseNextSpec(project);
   if (spec.kind === 'none') throw new Error('قانون صفحه بعد ذخیره نشده');
@@ -533,6 +594,10 @@ function advanceUrl(url, project) {
   if (spec.kind === 'hash') throw new Error('روش «آیه بعد» نیاز به باز شدن صفحه دارد');
   const step = Number((project && project.next_step) || 1) || 1;
   const next = new URL(url);
+  // PCM-EXT-11: روش‌های عددی (param/number/pathNumber/regex) — hash قدیمی
+  // (#9471) را از آدرس بعدی حذف می‌کنیم تا dedup content-hash گیر نکند.
+  // روش hash خود را در content_picker جداکننده است؛ اینجا دست نمی‌خورد.
+  if (spec.kind !== 'hash') next.hash = '';
   if (spec.kind === 'param') {
     const param = spec.param;
     if (!next.searchParams.has(param)) throw new Error('پارامتر ' + param + ' در لینک نیست');
@@ -703,7 +768,7 @@ async function startReading(msg, sender) {
   const tabId = tab.id;
   await postReport(projectId, { status: 'running', message: `خواندن شروع شد، ${pages} صفحه در دقیقه` });
   await chrome.storage.local.set({
-    pctRun: { active: true, token, owner, projectId, tabId, pagesPerMinute: pages, emptyStreak: 0, sameStreak: 0, lastSig: '', nextUrl: String(msg.nextUrl || ''), stopBaseline, stopAnchor, lastTextSig },
+    pctRun: { active: true, token, owner, projectId, tabId, pagesPerMinute: pages, emptyStreak: 0, sameStreak: 0, gapStreak: 0, lastSig: '', nextUrl: String(msg.nextUrl || ''), stopBaseline, stopAnchor, lastTextSig },
   });
   chrome.alarms.create('pctRead', { delayInMinutes: 1, periodInMinutes: 1 });
   runMinute();
@@ -818,6 +883,9 @@ async function runMinute() {
   let failed = 0;
   let emptyStreak = run0.emptyStreak || 0;
   let sameStreak = run0.sameStreak || 0;
+  // PCM-EXT-11: گپ‌های پشت‌سرهم (IDهای غیاب/انتقال‌شده) — ادامه می‌دهیم،
+  // فقط بعد از END_THRESHOLD متوقف می‌شویم (انتهای واقعی توالی ID).
+  let gapStreak = run0.gapStreak || 0;
   let lastSig = String(run0.lastSig || '');
   let nextUrl = run0.nextUrl || '';
   // PCM-EXT-10.1: وضعیت حد نسبی + «محتوای قبلی» برای re-renderِ hash-based.
@@ -847,11 +915,19 @@ async function runMinute() {
     const pages = Math.max(1, Math.min(12, Number(run.pagesPerMinute || project.pages_per_minute || 4)));
     const gap = Math.max(2000, Math.floor(60000 / pages) - 4000);
     let target = '';
+    // PCM-EXT-11: لنگر مسیر ID — آدرس‌های بعدی از این لنگر ساخته می‌شوند،
+    // نه از آدرسی که براوزر روی آن فرود آمد (canonical relocation-safe).
+    const walkAnchor = deriveWalkAnchor(cursor, project);
+    let walkNum = walkAnchor ? walkAnchor.num : null;
     if (spec.kind === 'nextLink' || spec.kind === 'hash') {
       // PCM-EXT-08: در روش hash هم مثل next-link، صفحه بعد از خود صفحه
       // (دکمهٔ «آیه بعد» → viewer(S,A)) کشف می‌شود؛ در آزمایش اولین‌اش ذخیره شد.
       target = String(nextUrl || '');
       if (!target) target = cursor; // لینک ذخیره‌شده نیست: اول صفحه فعلی را بخوان تا کشف شود
+    } else if (walkAnchor) {
+      // PCM-EXT-11: از لنگر قفل‌شده، نه از آدرس فرود آمده (canonical-safe).
+      walkNum = walkAnchor.num + 1;
+      target = nextUrlForAnchor(walkAnchor, walkNum);
     } else {
       try {
         target = advanceUrl(cursor, project);
@@ -914,10 +990,14 @@ async function runMinute() {
             return;
           }
         }
-        // مقصد بعدی: در روش لینک/hash، از خود صفحه؛ در بقیه، از آدرس.
+        // مقصد بعدی: در روش لینک/hash، از خود صفحه؛ در بقیه، از لنگر.
         let nextTarget = '';
         if (spec.kind === 'nextLink' || spec.kind === 'hash') {
           nextTarget = String((result && result.nextUrl) || '');
+        } else if (walkAnchor) {
+          // PCM-EXT-11: همیشه از لنگر قفل‌شده (host + prefix + num+1) —
+          // نه از آدرسی که براوزر فرود آمد (canonical relocation-safe).
+          nextTarget = nextUrlForAnchor(walkAnchor, walkNum + 1) || '';
         } else {
           try {
             nextTarget = advanceUrl(target, project);
@@ -930,7 +1010,23 @@ async function runMinute() {
         if (!result?.ok) {
           emptyStreak += 1;
           failed += 1;
-          await postReport(run.projectId, { failed: 1, cursor_url: target, message: result?.message || 'صفحه خوانده نشد' });
+          if (walkAnchor) {
+            // PCM-EXT-11: صفحه خالی/۴۰۴ در walk = گپ ID — ادامه می‌دهیم.
+            // قواعد توقف قدیمی (emptyStreak/sameStreak) در walk اعمال نمی‌شوند؛
+            // فقط END_THRESHOLD توقف می‌دهد.
+            gapStreak += 1;
+            await postReport(run.projectId, { failed: 1, cursor_url: target, message: 'گپ ID ' + walkNum + ': ' + (result?.message || 'صفحه خوانده نشد') + ' (' + gapStreak + ' گپ پشت‌سرهم)' });
+            if (gapStreak >= END_THRESHOLD) {
+              await endRun(run.projectId, END_THRESHOLD + ' ID پشت‌سرهم خالی/پیدا نشد — پایان توالی. خواندن تمام شد.', token);
+              return;
+            }
+          } else {
+            await postReport(run.projectId, { failed: 1, cursor_url: target, message: result?.message || 'صفحه خوانده نشد' });
+            if (emptyStreak >= 2) {
+              await endRun(run.projectId, 'دو صفحه پشت‌سرهم متن نداشت. خواندن ایستاد.', token);
+              return;
+            }
+          }
           if (advanceFailed) {
             await endRun(run.projectId, 'نمی‌توان به صفحه بعد رفت: ' + nextTarget.slice(4), token);
             return;
@@ -939,23 +1035,37 @@ async function runMinute() {
             await endRun(run.projectId, 'صفحه بعد پیدا نشد. خواندن ایستاد.', token);
             return;
           }
-          if (emptyStreak >= 2) {
-            await endRun(run.projectId, 'دو صفحه پشت‌سرهم متن نداشت. خواندن ایستاد.', token);
-            return;
-          }
         } else {
           emptyStreak = 0;
           if (result.status === 'skipped') skipped += 1;
           else saved += 1;
+          // PCM-EXT-11: اگر صفحه بر جای دیگری فرود آمد (canonical relocation)
+          // یا ID مورد نظر نبود، gap است — ادامه می‌دهیم.
+          const walkMatched = !walkAnchor || urlMatchesWalk(result.url || target, walkAnchor, walkNum);
+          if (walkMatched) {
+            gapStreak = 0;
+          } else {
+            gapStreak += 1;
+            await postReport(run.projectId, {
+              cursor_url: target,
+              message: 'گپ ID ' + walkNum + ' — صفحه بر جای دیگر فرود آمد (انتقال canonical). ادامه: ' + (gapStreak) + ' گپ پشت‌سرهم.',
+            });
+            if (gapStreak >= END_THRESHOLD) {
+              await endRun(run.projectId, END_THRESHOLD + ' ID پشت‌سرهم پیدا نشد — پایان توالی. خواندن تمام شد.', token);
+              return;
+            }
+          }
           // PCM-EXT-10.1: متن صفحهٔ ذخیره‌شده را به‌عنوان «محتوای قبلی» برای
           // تشخیص re-renderِ hash بعدی نگه می‌داریم.
           lastTextSig = textValuesSig(result.values, project.points);
           // PCM-EXT-04: توقف بر مبنای تکرار محتوا — ۱۰ صفحهٔ پشت‌سرهم با
           // امضای یکسان (مبنای انتخابی یا کل محتوا) = سایت گیر کرده.
+          // PCM-EXT-11: در walk-mode اعمال نمی‌شود — گپ‌های ID ممکن است
+          // چند صفحهٔ یکسان (canonical) بدهند؛ فقط END_THRESHOLD توقف می‌دهد.
           const st = updateSameStreak(sameStreak, lastSig, sigHash(contentSignature(project, result.values)));
           sameStreak = st.streak;
           lastSig = sigHash(contentSignature(project, result.values));
-          if (st.stop) {
+          if (st.stop && !walkAnchor) {
             const basis = String(project.stop_field || '').trim();
             await endRun(run.projectId, 'ده صفحهٔ پشت‌سرهم محتوای یکسان (' + (basis ? 'فیلد «' + basis + '»' : 'کل محتوا') + ') داشت — خواندن ایستاد.', token);
             return;
@@ -976,6 +1086,7 @@ async function runMinute() {
           }
         }
         cursor = target;
+        if (walkAnchor && nextTarget) walkNum += 1; // PCM-EXT-11: پیشروی شماره لنگر
         if (nextTarget) {
           if (domNext) nextUrl = nextTarget;
           target = nextTarget;
@@ -984,7 +1095,7 @@ async function runMinute() {
         // ذخیره پیشرفت با همان token — snapshot قدیمی دیگر نمی‌تواند run را
         // بعد از توقف زنده کند.
         await chrome.storage.local.set({
-          pctRun: { active: true, token, projectId: run.projectId, tabId: run.tabId, pagesPerMinute: run.pagesPerMinute, emptyStreak, sameStreak, lastSig, nextUrl, stopBaseline, stopAnchor, lastTextSig },
+          pctRun: { active: true, token, projectId: run.projectId, tabId: run.tabId, pagesPerMinute: run.pagesPerMinute, emptyStreak, sameStreak, gapStreak, lastSig, nextUrl, stopBaseline, stopAnchor, lastTextSig },
         });
       } catch (e) {
         if (!(await isLive())) return;
