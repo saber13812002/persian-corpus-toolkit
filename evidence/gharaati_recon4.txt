@@ -1,0 +1,22 @@
+post anchors in listing: 103
+first 3: https://gharaati.ir/category/%d8%a7%d8%ae%d8%a8%d8%a7%d8%b1/ | https://gharaati.ir/%d8%aa%d9%81%d8%b3%db%8c%d8%b1-%d9%86%d9%88%d8%b1/ | https://gharaati.ir/%da%a9%d8%aa%d8%a7%d8%a8%d8%ae%d8%a7%d9%86%d9%87/
+article block sample (first 1500 chars):
+<article class="post-10783 type-post format-standard has-post-thumbnail  listing-item-1 listing-item listing-mg-item listing-mg-2-item listing-mg-type-1 main-term-63">
+	<div class="item-content">
+		<a  title="مراسم گرامیداشت شهدای مقاومت برگزار شد" data-src="https://gharaati.ir/wp-content/uploads/2024/10/IMG_20241012_195331_760-750x430.jpg" data-bs-srcset="{&quot;baseurl&quot;:&quot;https:\/\/gharaati.ir\/wp-content\/uploads\/2024\/10\/&quot;,&quot;sizes&quot;:{&quot;210&quot;:&quot;IMG_20241012_195331_760-210x136.jpg&quot;,&quot;279&quot;:&quot;IMG_20241012_195331_760-279x220.jpg&quot;,&quot;357&quot;:&quot;IMG_20241012_195331_760-357x210.jpg&quot;,&quot;750&quot;:&quot;IMG_20241012_195331_760-750x430.jpg&quot;,&quot;1280&quot;:&quot;IMG_20241012_195331_760.jpg&quot;}}"				class="img-cont" href="https://gharaati.ir/ceremony-honoring-the-martyrs-of-resistance/"></a>
+		<div class="term-badges floated"><span class="term-badge term-63"><a href="https://gharaati.ir/category/%d8%a7%d8%ae%d8%a8%d8%a7%d8%b1/">آخرین اخبار</a></span></div>		<div class="content-container">
+			<h2 class="title">			<a href="https://gharaati.ir/ceremony-honoring-the-martyrs-of-resistance/" class="post-url post-title">
+				مراسم گرامیداشت شهدای مقاومت برگزار شد			</a>
+			</h2>		<div class="post-meta">
+
+							<a href="https://gharaati.ir/author/darsha/"
+				   title="فهرست نویسنده مقالات"
+				   class="post-author-a">
+					<i class="post-author author">
+						درس هایی از قران					</i>
+				</a>
+							<span
+RSS https://gharaati.ir/feed/: 10 items, first link: https://gharaati.ir
+RSS https://gharaati.ir/comments/feed/: 10 items, first link: https://gharaati.ir
+categories decoded: 84
+top-level categories: دسته‌بندی-نشده, پرسش-و-پاسخ, darshaeeazghoran, sokhanrooz, درس-هایی-از-قرآن, اخبار, khandehala, entekhabtimtahririe, آرامش-دل‌-ها, حکمت-ها, زندگینامه, درس-هایی-از-قرآن, درس-هایی-از-قرآن, درس-هایی-از-قرآن, درس-هایی-از-قرآن, درس-هایی-از-قرآن, درس-هایی-از-قرآن, درس-هایی-از-قرآن, درس-هایی-از-قرآن, درس-هایی-از-قرآن, درس-هایی-از-قرآن, درس-هایی-از-قرآن, درس-هایی-از-قرآن, درس-هایی-از-قرآن, درس-هایی-از-قرآن, درس-هایی-از-قرآن, درس-هایی-از-قرآن, درس-هایی-از-قرآن, درس-هایی-از-قرآن, درس-هایی-از-قرآن

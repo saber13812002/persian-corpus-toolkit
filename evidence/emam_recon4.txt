@@ -1,0 +1,190 @@
+Total length: 53058
+
+All div classes (58):
+  .container
+  .row
+  .col-xs-8
+  .hidden-xs1 hidden-sm
+  .col-xs-4
+  .fsoc
+  .cls
+  .logo
+  .form-group
+  .form-group col-xs1-1 no-padd
+  .form-group col-xs1-11 no-padd
+  .col-si-r
+  .title
+  .logo tis2
+  .text
+  .glyphicon glyphicon-chevron-left
+  .glyphicon glyphicon-chevron-right
+  .clearfix
+  .cn
+  .col-si-m
+  .shcont b
+  .tab-content
+  .tab-pane active
+  .text-justify
+  .tab-pane
+  .loading
+  .col-si-l jsc
+  .snt
+  .cmnts
+  .comments
+  .rgt
+  .input text
+  .lft
+  .input text required
+  .form-group input text
+  .fsubmitter
+  .col-xs-offset-2
+  .books
+  .qtppup
+  .col-r
+  .col-m
+  .col-l
+  .close
+  .row4
+  .license
+  .mv2top
+
+Content after H1 (first 3000 chars):
+<h1 itemprop="headline"><a href="/posts/view/2142/%D9%85%D8%B5%D8%A7%D8%AD%D8%A8%D9%87-%D8%A8%D8%A7-%D9%87%D9%81%D8%AA%D9%87-%D9%86%D8%A7%D9%85%D9%87-%C2%AB%D8%AA%D8%A7%DB%8C%D9%85%C2%BB%D8%9B-%28%D8%AC%D9%86%D8%A7%DB%8C%D8%A7%D8%AA-%D8%B4%D8%A7%D9%87--%DA%AF%D8%B1%D9%88%DA%AF%D8%A7%D9%86%D9%87%D8%A7%DB%8C-%D8%A7%D9%85%D8%B1%DB%8C%DA%A9%D8%A7%DB%8C%DB%8C%29" title="جنایات شاه- انقلاب اسلامی و شکست معادلات جهانی" itemprop="name">مصاحبه با هفته نامه «تایم»؛ (جنایات شاه- گروگانهای امریکایی)</a></h1></div>
+
+					<label>تاریخ:</label><div><time datetime="1979-11-30" itemprop="datePublished">۹ آذر ۱۳۵۸/ ۱۰ محرم ۱۴۰۰</time></div>
+
+					<label>مکان:</label><div itemprop="contentLocation" itemscope itemtype="http://schema.org/Place"><span itemprop="address">قم</span></div>
+
+				
+
+					<label>موضوع:</label><div>جنایات شاه- انقلاب اسلامی و شکست معادلات جهانی</div>
+
+					<span itemprop="author" itemscope itemtype="http://schema.org/Person"><meta itemprop="name" content="امام خمینی" /></span>
+
+				<label>شناسه ارجاع:</label><div>جلد ۱۱ صحیفه امام خمینی (ره)، از صفحه ۱۵۵ تا صفحه ۱۶۱					<!--
+
+					<span itemprop="isPartOf" itemscope itemtype="http://schema.org/CreativeWork http://schema.org/Book http://schema.org/PublicationVolume">
+
+						<meta itemprop="name" content="صحیفه امام خمینی" />
+
+						<meta itemprop="volumeNumber" content="11" />
+
+						<meta itemprop="author" href="امام خمینی" />
+
+						<meta itemprop="isbn" href="978-964-335-352-0" />
+
+						<meta itemprop="about" href="" />
+
+					</span>
+
+					-->
+
+					<meta itemprop="pageStart" content="155" />
+
+					<meta itemprop="pageEnd" content="161" />
+
+				</div>
+
+				</header>							<ul class="nav nav-tabs">
+
+					<li class="active" role="presentation"><a data-toggle="tab" href="#original-text">فارسی</a></li>
+
+					<li role="presentation"><a href="/posts/view/11031/%D8%B5%D8%AD%D9%81%D9%8A%D8%A9-%5B%D8%AC%D8%B1%D8%A7%D8%A6%D9%85-%D8%A7%D9%84%D8%B4%D8%A7%D9%87---%D8%A7%D9%84%D8%AB%D9%88%D8%B1%D8%A9-%D8%A7%D9%84%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D9%8A%D8%A9-%D9%88%D8%AE%D9%8A%D8%A8%D8%A9-%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D8%AF%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85%D9%8A%D8%A9%5D#arabic-translation" data-toggle="tab">العربیة</a></li><li role="presentation"><a href="/posts/view/15786/Interview-%5BThe-the-Shah%27s-crimes%3B-the-Islamic-Revolution%3B-and-the-failure-of-the-universal-political-equations%5D#english-translation" data-toggle="tab">English</a></li>				</ul>
+
+				<div class="tab-content">
+
+					<div data-toggle="original-text" class="tab-pane active" id="original-text">
+
+				
+
+						<div class="text-justify" id="body" itemprop="articleBody">
+
+			<p>مصاحبه&zwnj;کننده: خبرنگار هفته نامه امریکایی تایم &laquo;1&raquo; سوال: [شما شاه سابق را به عنوان یک جنایتکار بین المللی شناخته&zwnj;اید، و لکن دقیقاً جنایات او را مشخص نکرده&zwnj;اید. ممکن است از جنایتهایی که فکر می&zwnj;کنید او انجام داده است خلاصه&zwnj;ای بدهید؟].<br />جواب: جنایات شاه بیشمار است و خلاصه&zwnj;اش هم به اندازه&zwnj;ای است ک
+
+
+=== Looking for text paragraphs ===
+  P[0] (12015 chars): مصاحبه&zwnj;کننده: خبرنگار هفته نامه امریکایی تایم &laquo;1&raquo; سوال: [شما شاه سابق را به عنوان یک جنایتکار بین المللی شناخته&zwnj;اید، و لکن دقیقا
+
+=== 'نمایش نسخه چاپی' context ===
+7%D9%86%D9%87%D8%A7%DB%8C%2520%D8%A7%D9%85%D8%B1%DB%8C%DA%A9%D8%A7%DB%8C%DB%8C%29" id="telegram" target="_blank" rel="nofollow"></a>		</div>
+
+<a href="/posts/plain/2142" class="prnvsn" rel="nofollow">نمایش نسخه چاپی</a>
+
+			<header class="header " id="headid">				<time datetime="2018-06-03 03:45:14" itemprop="dateModified"></time>
+
+				<span itemprop="inLanguage" itemscope itemtype="http://schema.org/Language">
+
+					<meta itemprop="name" content="persian" />
+
+					<meta itemprop="alternateName" content="fa" />
+
+				</span>
+
+								<meta itemprop="keywords" content="" />
+
+				<span itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+
+					<meta itemprop="name" content=
+
+=== Large text blocks ===
+  Lines >40 chars: 44
+  [0] (140): مصاحبه با هفته نامه «تایم»؛ (جنایات شاه- گروگانهای امریکایی) - صحیفه امام خمینی جلد 11 صفحه 155 تا 161 - سایت جامع امام خمینی رحمة الله علیه
+  [65] (48): کینه عجیب ملت ایران به آمریکا، به واسطه ظلم‌هایش
+  [76] (60): مصاحبه با هفته نامه «تایم»؛ (جنایات شاه- گروگانهای امریکایی)
+  [82] (46): جنایات شاه- انقلاب اسلامی و شکست معادلات جهانی
+  [84] (53): جلد ۱۱ صحیفه امام خمینی (ره)، از صفحه ۱۵۵ تا صفحه ۱۶۱
+  [89] (231): مصاحبه‌کننده: خبرنگار هفته نامه امریکایی تایم «1» سوال: [شما شاه سابق را به عنوان یک جنایتکار بین المللی شناخته‌اید، و لکن دقیقاً جنایات او را مشخص نک
+  [90] (1794): جواب: جنایات شاه بیشمار است و خلاصه‌اش هم به اندازه‌ای است که نمی‌شود نوشت. تنها در طول دو سال گذشته، در زمانی که مردم ما برای درهم کوبیدن نظام شاهنشا
+  [91] (245): [در چه حد حضرت عالی قادر هستید او را قضاوت نمایید؟ شما یک انسان هستید. چطور می‌توانید مطمئن باشید که سنجش شما صادقانه با قوانین اسلام و [با] خواسته خد
+  [92] (118): - مطالبی را که من در بالا گفتم قضاوت یکایک مردم ایران است و من بارها گفته‌ام که تنها بازگوکننده افکار مردم ایران هستم.
+  [93] (139): [آیا این حقیقت که بالقوه تمام حکومتهای دنیا گرفتن گروگانها را محکوم کرده‌اند، شکی را در ذهن شما در مورد موقعیت خودتان به وجود نیاورده است؟]
+  [94] (278): - محکوم کردن حکومتها مسئله‌ای نیست که از روی میل خودشان باشد. بلکه آنان اکثراً تحت نفوذ ابرقدرتها هستند. ما می‌خواهیم به دنیا ثابت کنیم که ابرقدرتها ر
+  [95] (169): [شما اعتراض دارید که غرب کوشش کرده است ارزشهایش را بر ایران تحمیل کند، چرا شما سعی می‌کنید که ارزشهای اسلامی و دیدگاهتان را از عدالت اسلامی بر نمایندگ
+  [96] (293): - ما هرگز نمی‌خواهیم ارزشهای اسلامی را بر غرب تحمیل کنیم. نه بر غرب و نه بر شرق، بر هیچ کس و هیچ جا اسلام تحمیل نمی‌شود. اسلام با تحمیل مخالف است. اسل
+  [97] (257): [آیا درک کرده‌اید که رئیس جمهور امریکا حتی اگر آرزو کند قانوناً نمی‌تواند شاه را به ایران تحویل دهد و یا به کشور سومی با علم به مجرم بودن تحویل دهد. آ
+  [98] (330): - آیا امریکا و رئیس جمهور امریکا قانوناً می‌توانست ایران را زیر رگبار تانک و توپ و مسلسل قرار دهد، ولی شاه را نمی‌تواند «قانوناً» پس دهد! این چه قانون
+
+=== Raw HTML around content area ===
+مصاحبه با هفته نامه «تایم»؛ (جنایات شاه- گروگانهای امریکایی) - صحیفه امام خمینی جلد 11 صفحه 155 تا 161 - سایت جامع امام خمینی رحمة الله علیه</title>
+
+		<script language="javascript" type="text/javascript">
+
+						var $settings = {"tab1":0,"tab2":0,"tab4":0};
+
+								</script>
+
+		<meta http-equiv="X-UA-Compatible" content="IE=edge" /><meta name="apple-mobile-web-app-title" content="Emam.com" /><meta rel="apple-touch-icon" href="/css/touch-icon-iphone.png" /><meta rel="apple-touch-icon" sizes="76x76" href="/css/touch-icon-ipad.png" /><meta rel="apple-touch-icon" sizes="120x120" href="/css/touch-icon-iphone-retina.png" /><meta rel="apple-touch-icon" sizes="152x152" href="/css/touch-icon-ipad-retina.png" /><meta name="apple-mobile-web-app-capable" content="yes" /><meta name="application-name" content="Emam.com" /><link rel="search" type="application/opensearchdescription+xml" title="Emam.com" href="/opensearch.xml"><link href="/posts/index.rss" type="application/rss+xml" rel="alternate" title="آخرین مطالب" /><meta property="og:site_name" content="Emam.com" /><meta property="og:locale" content="fa_IR" /><meta property="og:title" content="مصاحبه با هفته نامه «تایم»؛ (جنایات شاه- گروگانهای امریکایی)" /><meta property="og:url" content="posts/view/2142/%D9%85%D8%B5%D8%A7%D8%AD%D8%A8%D9%87-%D8%A8%D8%A7-%D9%87%D9%81%D8%AA%D9%87-%D9%86%D8%A7%D9%85%D9%87-%C2%AB%D8%AA%D8%A7%DB%8C%D9%85%C2%BB%D8%9B-%28%D8%AC%D9%86%D8%A7%DB%8C%D8%A7%D8%AA-%D8%B4%D8%A7%D9%87--%DA%AF%D8%B1%D9%88%DA%AF%D8%A7%D9%86%D9%87%D8%A7%DB%8C-%D8%A7%D9%85%D8%B1%DB%8C%DA%A9%D8%A7%DB%8C%DB%8C%29" /><meta property="og:image" content="https://emam.com/img/uploads/video-nopic.jpg" /><meta property="og:description" content="مصاحبه‌کننده: خبرنگار هفته نامه امریکایی تایم «1» سوال: [شما شاه سابق را به عنوان یک جنایتکار بین المللی شناخته‌اید و لکن دقیقاً جنایات او را مشخص نکرده‌اید ممکن است از جنایتهایی که فکر می‌کنید او انجام داده است خلاصه‌ای بدهید]جواب: جنایات شاه بیشمار" /><meta property="dc.title" content="مصاحبه با هفته نامه «تایم»؛ (جنایات شاه- گروگانهای امریکایی)" /><meta property="dc.identifier" content="posts/view/2142/%D9%85%D8%B5%D8%A7%D8%AD%D8%A8%D9%87-%D8%A8%D8%A7-%D9%87%D9%81%D8%AA%D9%87-%D9%86%D8%A7%D9%85%D9%87-%C2%AB%D8%AA%D8%A7%DB%8C%D9%85%C2%BB%D8%9B-%28%D8%AC%D9%86%D8%A7%DB%8C%D8%A7%D8%AA-%D8%B4%D8%A7%D9%87--%DA%AF%D8%B1%D9%88%DA%AF%D8%A7%D9%86%D9%87%D8%A7%DB%8C-%D8%A7%D9%85%D8%B1%DB%8C%DA%A9%D8%A7%DB%8C%DB%8C%29" /><meta property="og:image" itemprop="image primaryImageOfPage" content="https://emam.com/img/uploads/video-nopic.jpg" /><meta property="dc.description" content="مصاحبه‌کننده: خبرنگار هفته نامه امریکایی تایم «1» سوال: [شما شاه سابق را به عنوان یک جنایتکار بین المللی شناخته‌اید و لکن دقیقاً جنایات او را مشخص نکرده‌اید ممکن است از جنایتهایی که فکر می‌کنید او انجام داده است خلاصه‌ای بدهید]جواب: جنایات شاه بیشمار" /><meta name="medium" content="website" /><meta property="og:type" content="website" /><meta name="twitter:card" content="summary"><meta name="twitter:site" content="@irkhomeini"><meta name="twitter:title" property="og:title" itemprop="title name" content="مصاحبه با هفته نامه «تایم»؛ (جنایات شاه- گروگانهای امریکایی)"><meta name="twitter:description" property="og:description" itemprop="description" content="مصاحبه‌کننده: خبرنگار هفته نامه امریکایی تایم «1» سوال: [شما شاه سابق را به عنوان یک جنایتکار بین المللی شناخته‌اید و لکن دقیقاً جنایات او را مشخص نکرده‌اید ممکن است از جنایتهایی که فکر می‌کنید او انجام داده است خلاصه‌ای بدهید]جواب: جنایات شاه بیشمار"><meta name="twitter:creator" content="@irkhomeini"><meta name="twitter:image:src" content="https://emam.com/img/uploads/video-nopic.jpg"><meta name="twitter:domain" content="emam.com"><link href="/favicon.ico" type="image/x-icon" rel="icon" /><link href="/favicon.ico" type="image/x-icon" rel="shortcut icon" /><meta name="description" content="مصاحبه‌کننده: خبرنگار هفته نامه امریکایی تایم «1» سوال: [شما شاه سابق را به عنوان یک جنایتکار بین المللی شناخته‌اید و لکن دقیقاً جنایات او را مشخص نکرده‌اید ممکن است از جنایتهایی که فکر می‌کنید او انجام داده است خلاصه‌ای بدهید]جواب: جنایات شاه بیشمار" /><meta name="keywords" content="" /><meta name="author" content="Imam khomeini" /><meta name="publisher" content="www.emam.com" /><meta name="dc.publisher" content="www.emam.com" /><meta name="language" content="Persian, FA" /><meta name="rating" content="General" /><meta name="copyright" content="&amp;copy; 2017 emam.com" /><meta name="robots" content="INDEX,FOLLOW" /><link rel="stylesheet" type="text/css" href="/css/style.min.css" /><meta http-equiv="Content-Type" content="text/html; charset=utf-8" />	
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"></head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="full-page ">
+
+	<div id="header">
+
+		<div class="container">
+
+			<div class="row">
+
+				<div class="col-xs-8">
+
+					<div id="besm"></div>
+
+					<div id="mmenu">
+
+						<a href="/" title="صفحه نخست">صفحه&zwnj;نخست</a>&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;<a href="/pages/contactus" title="ارتباط با ما">ارتباط&zwnj;با&zwnj;ما</a>&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;<a href="/" id="feedback" title="گزارش خطا">گزارش&zwnj;خطا</a>					</div>
+
+					<div id="today" class="hidden-xs1 hidden-sm">امروز دوشنبه ۱۴۰۵/۰۹/۰۹</div>
+
+				</div>
+
+				<div class="col-xs-4">
+
+					<a href="/" id="logo" title="سایت جامع امام خمینی رحمة الله علیه"></a>				</div>
+
+			</div>
+
+			<nav id="menu" class="nav navbar navbar-default navbar-inverse navbar-static-top" role="navigation">				<div id="SrchClose"></div>
+
+				<div id="fmenu" itemscope itemtype="http://www.schema.org/SiteNavigationElement">
+
+					<a href="/" title="صفحه نخست" class="home close ">صفحه نخست | </a><a href="/زندگینامه-امام-خمینی" title="زندگی نامه امام خمینی" class="">زندگی نامه</a>&nbsp;|&nbsp;<a href="/صحیفه-امام-خمینی" title="صحیفه امام خمینی" class="">صحیفه امام</a>&nbsp;|&nbsp;&nbsp;<a href="/tags" title="خاطرات" class="">خاطرات</a>&nbsp;|&nbsp;<a href="/tags/index/favorites" title="گزیده موضوعی" class="">

@@ -1,0 +1,129 @@
+=== HOMEPAGE (64987 chars) ===
+  /                                                                                | صفحه&zwnj;نخست
+  /pages/contactus                                                                 | ارتباط&zwnj;با&zwnj;ما
+  /                                                                                | گزارش&zwnj;خطا
+  /                                                                                | صفحه نخست |
+  /زندگینامه-امام-خمینی                                                            | زندگی نامه
+  /صحیفه-امام-خمینی                                                                | صحیفه امام
+  /tags                                                                            | خاطرات
+  /tags/index/favorites                                                            | گزیده موضوعی
+  /posts/index/notes                                                               | یادداشت
+  /عکس-امام-خمینی                                                                  | عکس
+  /posts/index/quote                                                               | طرح
+  /صوت-امام-خمینی                                                                  | صوت
+  /فیلم-امام-خمینی                                                                 | فیلم
+  /pages/advanced-search                                                           | جستجوی پیشرفته
+  /posts/sahifehlistbydate/0912#date-09-12                                         | ۱۲
+  /posts/sahifehlistbydate/0911#date-09-11                                         | ۱۱
+  /posts/sahifehlistbydate/0910#date-09-10                                         | ۱۰
+  /posts/sahifehbydate/41/09/09/1                                                  | سال ۴۱/بیانات در جمع اصناف و طلاب (لزوم اعلام رسمی لغو انجمن
+  /posts/sahifehbydate/44/09/09/1                                                  | سال ۴۴/نامه تشکر به آقای علی اصغر صالحی (ورود به نجف)
+  /posts/sahifehbydate/50/09/09/1                                                  | سال ۵۰/اجازه‌نامه [به آقای عمید زنجانی در امور حسبیه و شرعیه
+  /posts/sahifehbydate/51/09/09/1                                                  | سال ۵۱/نامه به خانم فریده مصطفوی (خانوادگی)
+  /posts/sahifehbydate/56/09/09/1                                                  | سال ۵۶/نامه تشکر به آقای صادق خلخالی (شهادت سید مصطفی)
+  /posts/sahifehbydate/58/09/09/1                                                  | سال ۵۸/مصاحبه با هفته نامه «تایم»؛ (جنایات شاه- گروگانهای ام
+  /posts/sahifehbydate/58/09/09/2                                                  | سال ۵۸/مصاحبه با روزنامه «لوموند»؛ (دامن&zwnj;زدن امریکا به 
+  /posts/sahifehbydate/64/09/09/1                                                  | سال ۶۴/سخنرانی در جمع مسئولان نظام (بازتاب و تاثیر ولادت حضر
+  /posts/view/24374/%D9%BE%D8%A7%D8%AF%DA%A9%D8%B3%D8%AA-%D8%B3%D8%A7%D8%B2%D8%B4- | پادکست | سازش و صلح تحمیلی
+  /posts/view/22594/%D9%BE%D8%A7%D8%AF%DA%A9%D8%B3%D8%AA-%D9%85%D8%B1%DA%AF-%D9%88 | پادکست | مرگ و زندگی
+  /posts/view/21806/%D9%82%D8%B1%D8%A7%D8%A6%D8%AA-%D9%BE%DB%8C%D8%A7%D9%85-%D9%82 | قرائت پیام قطعنامه توسط مهران دوستی
+  /posts/view/19451/%D9%BE%D8%A7%D8%AF%DA%A9%D8%B3%D8%AA-%D9%82%D9%88%D9%87-%D9%82 | پادکست | قوه قضاییه
+  /posts/view/19051/%D9%BE%D8%A7%D8%AF%DA%A9%D8%B3%D8%AA-%D8%B1%DB%8C%D8%B2%D8%B4% | پادکست | ریزش‌ها و رویش‌ها
+  /posts/view/18945/%D9%BE%D8%A7%D8%AF%DA%A9%D8%B3%D8%AA-%D8%AF%D8%A7%D9%86%D8%B4% | پادکست | دانشجوی ضدسلطه
+  /posts/view/18905/%D9%BE%D8%A7%D8%AF%DA%A9%D8%B3%D8%AA-%D8%A7%D8%B4%D8%B1%D9%81- | پادکست | اشرف موجودات و اکمل انسانها و بزرگتر مربّی بشر
+  /posts/view/18904/%D9%BE%D8%A7%D8%AF%DA%A9%D8%B3%D8%AA-%D8%B5%D9%84%D8%AD-%D8%AA | پادکست | صلح تحمیلی
+  /posts/view/18814/%D9%BE%D8%A7%D8%AF%DA%A9%D8%B3%D8%AA-%D9%85%D8%AC%D8%A7%D9%84% | پادکست | مجالس عزای سیدالشهداست که این‌طور مادران را می‌سازد
+  /posts/view/18800/%D9%BE%D8%A7%D8%AF%DA%A9%D8%B3%D8%AA-%D8%B9%D8%B4%D9%82-%D8%A7 | پادکست | عشق امام حسین(ع) است که جبهه‌ها را گرم نگه می‌دارد
+  /nzposts/view/1281/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1281 هجری خورشیدی
+  /nzposts/view/1297/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1297 هجری خورشیدی
+  /nzposts/view/1299/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1299 هجری خورشیدی
+  /nzposts/view/1301/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1301 هجری خورشیدی
+  /nzposts/view/1302/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1302 هجری خورشیدی
+  /nzposts/view/1306/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1306 هجری خورشیدی
+  /nzposts/view/1307/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1307 هجری خورشیدی
+  /nzposts/view/1308/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1308 هجری خورشیدی
+  /nzposts/view/1309/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1309 هجری خورشیدی
+  /nzposts/view/1317/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1317 هجری خورشیدی
+  /nzposts/view/1323/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1323 هجری خورشیدی
+  /nzposts/view/1325/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1325 هجری خورشیدی
+  /nzposts/view/1329/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1329 هجری خورشیدی
+  /nzposts/view/1332/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1332 هجری خورشیدی
+  /nzposts/view/1334/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1334 هجری خورشیدی
+  /nzposts/view/1340/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1340 هجری خورشیدی
+  /nzposts/view/1341/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1341 هجری خورشیدی
+  /nzposts/view/1342/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1342 هجری خورشیدی
+  /nzposts/view/1343/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1343 هجری خورشیدی
+  /nzposts/view/1344/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1344 هجری خورشیدی
+  /nzposts/view/1346/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1346 هجری خورشیدی
+  /nzposts/view/1347/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1347 هجری خورشیدی
+  /nzposts/view/1348/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1348 هجری خورشیدی
+  /nzposts/view/1350/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1350 هجری خورشیدی
+  /nzposts/view/1351/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1351 هجری خورشیدی
+  /nzposts/view/1353/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1353 هجری خورشیدی
+  /nzposts/view/1355/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1355 هجری خورشیدی
+  /nzposts/view/1356/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1356 هجری خورشیدی
+  /nzposts/view/1357/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1357 هجری خورشیدی
+  /nzposts/view/1358/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1358 هجری خورشیدی
+  /nzposts/view/1359/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1359 هجری خورشیدی
+  /nzposts/view/1360/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1360 هجری خورشیدی
+  /nzposts/view/1361/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1361 هجری خورشیدی
+  /nzposts/view/1363/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1363 هجری خورشیدی
+  /nzposts/view/1364/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1364 هجری خورشیدی
+  /nzposts/view/1365/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1365 هجری خورشیدی
+  /nzposts/view/1366/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1366 هجری خورشیدی
+  /nzposts/view/1367/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1367 هجری خورشیدی
+  /nzposts/view/1368/%D8%B1%D9%88%DB%8C%D8%AF%D8%A7%D8%AF%D9%87%D8%A7%DB%8C-%D9%85 | رویدادهای مهم سال 1368 هجری خورشیدی
+  #                                                                                | شهریور
+  #                                                                                | اسفند
+  #                                                                                | فروردین
+  #                                                                                | بهمن
+  #                                                                                | آذر
+  #                                                                                | اردیبهشت
+
+=== STRUCTURAL PATTERNS ===
+Title: صفحه اصلی - سایت جامع امام خمینی رحمة الله علیه
+Meta desc: سایت جامع امام خمینی رحمة الله علیه
+Nav: <nav class='nav navbar navbar-default navbar-inverse navbar-static-top'>
+Nav: <ul class='nav nav-tabs'>
+
+=== SECTION PROBES ===
+  404 /tafsir                  
+  404 /ketab                   
+  404 /article                 
+  404 /articles                
+  404 /content                 
+  404 /category                
+  200 /categories               (6965 chars) | دسته بندی ها - سایت جامع امام خمینی رحمة الله علیه
+  404 /news                    
+  404 /news/                   
+  404 /tafsir/                 
+  404 /ketab/                  
+  404 /serat                   
+  404 /serat/                  
+  404 /speech                  
+  404 /speech/                 
+  404 /sermon                  
+  404 /sermon/                 
+  404 /video                   
+  404 /video/                  
+  404 /audio                   
+  404 /audio/                  
+  404 /question                
+  404 /question/               
+  404 /faq                     
+  404 /faq/                    
+  404 /library                 
+  404 /library/                
+  404 /magazine                
+  404 /magazine/               
+  404 /podcast                 
+  404 /podcast/                
+  404 /about                   
+  404 /about/                  
+  404 /blog                    
+  404 /blog/                   
+
+=== SAMPLE CONTENT PAGE ===
+Trying: https://emam.com/posts/index.rss
+  Status: 200, 37860 chars
+  Title: &#x622;&#x62E;&#x631;&#x6CC;&#x646; &#x645;&#x637;&#x627;&#x644;&#x628;

@@ -1,0 +1,20 @@
+trying: https://gharaati.ir/%d8%ba%d8%af%db%8c%d8%b1-%d8%af%d8%b1-%d9%82%d8%b1%d8%a2%d9%86-3/
+content fa (89695 chars)
+  title: غدیر در قرآن &#8211; درسهایی از قرآن
+  h1-span: غدیر در قرآن
+  time: 2007-12-27T00:00:00+03:30
+  entry-content tag: <div class="entry-content clearfix single-post-content">
+  extracted text len: 17933
+  text head: موضوع: غدیر در قرآن
+تاریخ پخش: 06/10/86
+بسم الله الرحمن الرحیم
+«الهی انطقنی بالهدی و الهمنی التقوی»
+این بحث را بینندگان عزیز شبی که می‌بینند، شب 7 دی، در آستانه غدیر خم است. سالروز نهضت سواد آموزی 7 دی است، یک خبری بدهم به مردم عزیز ایران. انقلاب که شد تقریباً&#8230; همه حرف‌هایی که من می‌زنم، تقریب
+  post category link: https://gharaati.ir/category/%d8%a7%d8%ae%d8%a8%d8%a7%d8%b1/
+cat url: https://gharaati.ir/category/%d8%a7%d8%ae%d8%a8%d8%a7%d8%b1/
+category listing (94276 chars)
+  [page2] -> https://gharaati.ir/category/%d8%a7%d8%ae%d8%a8%d8%a7%d8%b1/page/2/
+  [pagination] -> True
+  [rel-next] -> True
+  article-ish links: 45
+  listing post-titles: 0; sample: NONE

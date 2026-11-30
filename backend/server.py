@@ -147,10 +147,12 @@ def init_db():
     from sites import ensure_sites_schema, seed_default_sites
     from projects import ensure_projects_schema
     from dashboard_api import ensure_dashboard_schema
+    from datasets_api import ensure_datasets_schema
     ensure_sites_schema(db)
     seed_default_sites(db)
     ensure_projects_schema(db)
     ensure_dashboard_schema(db)
+    ensure_datasets_schema(db)
     _init_auth(db)
     db.close()
 
@@ -2069,16 +2071,254 @@ def eitaa_reset():
     })
 
 
+# ═══════════════════════════════════════
+# EMAM.COM ENDPOINTS
+# ═══════════════════════════════════════
+
+EMAM_FIELDS = ("source_url", "title", "section", "date", "text", "content_hash")
+
+
+def ensure_emam_schema(db):
+    db.execute("""
+    CREATE TABLE IF NOT EXISTS emam_pages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        source_url TEXT UNIQUE NOT NULL,
+        title TEXT,
+        section TEXT,
+        date TEXT,
+        text TEXT,
+        content_hash TEXT,
+        char_count INTEGER,
+        created_at TEXT DEFAULT (datetime('now'))
+    )
+    """)
+    db.execute(
+        "CREATE INDEX IF NOT EXISTS idx_emam_pages_hash ON emam_pages(content_hash)")
+    db.execute(
+        "CREATE INDEX IF NOT EXISTS idx_emam_pages_section ON emam_pages(section)")
+    db.commit()
+
+
+@app.route('/api/emam/submit', methods=['POST'])
+def emam_submit():
+    """Store one page (idempotent: skip if content_hash already exists)."""
+    db = get_db()
+    ensure_emam_schema(db)
+    data = request.get_json(silent=True) or {}
+    source_url = str(data.get("source_url") or "").strip()
+    if not source_url:
+        return jsonify({"error": "source_url required"}), 400
+    content_hash = str(data.get("content_hash") or "").strip()
+    title = str(data.get("title") or "").strip()
+    section = str(data.get("section") or "").strip()
+    date = str(data.get("date") or "").strip()
+    text = str(data.get("text") or "")
+    # Idempotency: skip if content_hash already exists
+    if content_hash:
+        existing = db.execute(
+            "SELECT id FROM emam_pages WHERE content_hash=?", (content_hash,)
+        ).fetchone()
+        if existing:
+            return jsonify({"status": "skipped", "reason": "hash_exists"})
+    # Also skip if source_url already exists
+    existing_url = db.execute(
+        "SELECT id FROM emam_pages WHERE source_url=?", (source_url,)
+    ).fetchone()
+    if existing_url:
+        return jsonify({"status": "skipped", "reason": "url_exists"})
+    db.execute(
+        "INSERT INTO emam_pages (source_url, title, section, date, text, content_hash, char_count) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (source_url, title, section, date, text, content_hash, len(text)),
+    )
+    db.commit()
+    return jsonify({"status": "inserted", "source_url": source_url})
+
+
+@app.route('/api/emam/stats')
+def emam_stats():
+    """Count by section, total, last crawl."""
+    db = get_db()
+    ensure_emam_schema(db)
+    total = db.execute("SELECT COUNT(*) AS c FROM emam_pages").fetchone()["c"]
+    chars = db.execute(
+        "SELECT COALESCE(SUM(char_count),0) AS c FROM emam_pages").fetchone()["c"]
+    last = db.execute(
+        "SELECT MAX(created_at) AS d FROM emam_pages").fetchone()["d"]
+    by_section = {}
+    for r in db.execute(
+        "SELECT COALESCE(NULLIF(section,''), 'unknown') AS s, COUNT(*) AS c "
+        "FROM emam_pages GROUP BY s ORDER BY s"
+    ).fetchall():
+        by_section[r["s"]] = r["c"]
+    return jsonify({
+        "total": total,
+        "chars": chars,
+        "last_crawled_at": last,
+        "by_section": by_section,
+    })
+
+
+@app.route('/api/emam/pending')
+def emam_pending():
+    """Pages not yet integrated into unified_dataset."""
+    db = get_db()
+    ensure_emam_schema(db)
+    # Check if unified_dataset table exists
+    try:
+        rows = db.execute(
+            """SELECT e.source_url, e.title, e.section, e.date, e.text, e.content_hash
+               FROM emam_pages e
+               WHERE NOT EXISTS (
+                   SELECT 1 FROM unified_dataset ud
+                   WHERE ud.source='emam' AND ud.source_id=e.content_hash
+               )"""
+        ).fetchall()
+    except Exception:
+        # unified_dataset table may not exist yet
+        rows = db.execute(
+            "SELECT source_url, title, section, date, text, content_hash FROM emam_pages"
+        ).fetchall()
+    return jsonify({"count": len(rows), "pages": [dict(r) for r in rows]})
+
+
+@app.route('/api/emam/reset', methods=['POST'])
+def emam_reset():
+    """Wipe emam data (re-crawl aid)."""
+    db = get_db()
+    ensure_emam_schema(db)
+    deleted = db.execute("SELECT COUNT(*) AS c FROM emam_pages").fetchone()["c"]
+    db.execute("DELETE FROM emam_pages")
+    db.commit()
+    return jsonify({"ok": True, "deleted": deleted})
+
+
+def ensure_gharaati_schema(db):
+    db.execute("""
+    CREATE TABLE IF NOT EXISTS gharaati_pages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        source_url TEXT UNIQUE NOT NULL,
+        title TEXT,
+        section TEXT,
+        date TEXT,
+        text TEXT,
+        content_hash TEXT,
+        char_count INTEGER,
+        created_at TEXT DEFAULT (datetime('now'))
+    )
+    """)
+    db.execute(
+        "CREATE INDEX IF NOT EXISTS idx_gharaati_pages_hash ON gharaati_pages(content_hash)")
+    db.execute(
+        "CREATE INDEX IF NOT EXISTS idx_gharaati_pages_section ON gharaati_pages(section)")
+    db.commit()
+
+
+@app.route('/api/gharaati/submit', methods=['POST'])
+def gharaati_submit():
+    """Store one page (idempotent: skip if content_hash or source_url exists)."""
+    db = get_db()
+    ensure_gharaati_schema(db)
+    data = request.get_json(silent=True) or {}
+    source_url = str(data.get("source_url") or "").strip()
+    if not source_url:
+        return jsonify({"error": "source_url required"}), 400
+    content_hash = str(data.get("content_hash") or "").strip()
+    title = str(data.get("title") or "").strip()
+    section = str(data.get("section") or "").strip()
+    date = str(data.get("date") or "").strip()
+    text = str(data.get("text") or "")
+    # Idempotency: skip if content_hash already exists
+    if content_hash:
+        existing = db.execute(
+            "SELECT id FROM gharaati_pages WHERE content_hash=?", (content_hash,)
+        ).fetchone()
+        if existing:
+            return jsonify({"status": "skipped", "reason": "hash_exists"})
+    # Also skip if source_url already exists
+    existing_url = db.execute(
+        "SELECT id FROM gharaati_pages WHERE source_url=?", (source_url,)
+    ).fetchone()
+    if existing_url:
+        return jsonify({"status": "skipped", "reason": "url_exists"})
+    db.execute(
+        "INSERT INTO gharaati_pages (source_url, title, section, date, text, content_hash, char_count) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (source_url, title, section, date, text, content_hash, len(text)),
+    )
+    db.commit()
+    return jsonify({"status": "inserted", "source_url": source_url})
+
+
+@app.route('/api/gharaati/stats')
+def gharaati_stats():
+    """Count by section, total, last crawl."""
+    db = get_db()
+    ensure_gharaati_schema(db)
+    total = db.execute("SELECT COUNT(*) AS c FROM gharaati_pages").fetchone()["c"]
+    chars = db.execute(
+        "SELECT COALESCE(SUM(char_count),0) AS c FROM gharaati_pages").fetchone()["c"]
+    last = db.execute(
+        "SELECT MAX(created_at) AS d FROM gharaati_pages").fetchone()["d"]
+    by_section = {}
+    for r in db.execute(
+        "SELECT COALESCE(NULLIF(section,''), 'unknown') AS s, COUNT(*) AS c "
+        "FROM gharaati_pages GROUP BY s ORDER BY s"
+    ).fetchall():
+        by_section[r["s"]] = r["c"]
+    return jsonify({
+        "total": total,
+        "chars": chars,
+        "last_crawled_at": last,
+        "by_section": by_section,
+    })
+
+
+@app.route('/api/gharaati/pending')
+def gharaati_pending():
+    """Pages not yet integrated into unified_dataset."""
+    db = get_db()
+    ensure_gharaati_schema(db)
+    try:
+        rows = db.execute(
+            """SELECT g.source_url, g.title, g.section, g.date, g.text, g.content_hash
+               FROM gharaati_pages g
+               WHERE NOT EXISTS (
+                   SELECT 1 FROM unified_dataset ud
+                   WHERE ud.source='gharaati' AND ud.source_id=g.content_hash
+               )"""
+        ).fetchall()
+    except Exception:
+        # unified_dataset table may not exist yet
+        rows = db.execute(
+            "SELECT source_url, title, section, date, text, content_hash FROM gharaati_pages"
+        ).fetchall()
+    return jsonify({"count": len(rows), "pages": [dict(r) for r in rows]})
+
+
+@app.route('/api/gharaati/reset', methods=['POST'])
+def gharaati_reset():
+    """Wipe gharaati data (re-crawl aid)."""
+    db = get_db()
+    ensure_gharaati_schema(db)
+    deleted = db.execute("SELECT COUNT(*) AS c FROM gharaati_pages").fetchone()["c"]
+    db.execute("DELETE FROM gharaati_pages")
+    db.commit()
+    return jsonify({"ok": True, "deleted": deleted})
+
+
 from sites import register_site_routes
 from projects import register_project_routes
 from auth import ensure_auth_schema, seed_password, register_auth_routes
 from dashboard_api import register_dashboard_routes
 from knowledge_api import ensure_knowledge_schema, register_knowledge_routes
+from datasets_api import register_datasets_routes, ensure_datasets_schema
 register_site_routes(app, get_db)
 register_project_routes(app, get_db)
 register_auth_routes(app, get_db)
 register_dashboard_routes(app, get_db)
 register_knowledge_routes(app, get_db)
+register_datasets_routes(app, get_db, DB_PATH)
 
 
 def _init_auth(db):
@@ -2096,6 +2336,8 @@ if __name__ == '__main__':
     db.row_factory = sqlite3.Row
     ensure_khamenei_schema(db)
     ensure_eitaa_schema(db)
+    ensure_emam_schema(db)
+    ensure_gharaati_schema(db)
     db.close()
     host = os.environ.get('HOST', '0.0.0.0')
     port = int(os.environ.get('PORT', '5055'))

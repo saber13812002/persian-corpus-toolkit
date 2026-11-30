@@ -1,0 +1,69 @@
+=== emam_article_sample.html (video article) ===
+H1: نیروی ایمان
+Content container matches for <div[^>]*class="[^"]*(?:shcont|content|d: ['<div class="shcont">']
+  Large text block (112 chars): div=<div id="mmenu">... text=صفحه&zwnj;نخست&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;ارتباط&zwnj;با&zwnj;ما&nbsp;&nbsp;|...
+  Large text block (186 chars): div=<div id="fmenu" itemscope itemtype="http://www.schema.org/SiteNavigationElement"... text=صفحه نخست | زندگی نامه&nbsp;|&nbsp;صحیفه امام&nbsp;|&nbsp;&nbsp;خاطرات&nbsp;|&nb...
+  Large text block (117 chars): div=<div style="display:none;" itemscope itemtype="http://schema.org/VideoObject">... text=ما می&zwnj;خواهیم به دنیا ثابت کنیم که ابرقدرتها را می&zwnj;توان با نیروی ایمان ...
+  Large text block (121 chars): div=<div class="tbar">... text=متن فیلم در صحیفهدانلود با کیفیت بالاحجم 1/01 مگابایتکیفیت متوسطحجم 572 کیلوبایت...
+  Large text block (113 chars): div=<div style="display:none;" itemscope itemtype="http://schema.org/VideoObject">... text=ما می&zwnj;خواهیم به دنیا ثابت کنیم که ابرقدرتها را می&zwnj;توان با نیروی ایمان ...
+  Large text block (128 chars): div=<div class="license">... text=All content of سایت جامع امام خمینی (رحمة الله علیه) is licensed under a Creativ...
+
+=== emam_sahifeh_bydate.html (sahifeh listing) ===
+Article links: 5
+  /posts/view/29954/%D9%86%DB%8C%D8%B1%D9%88%DB%8C-%D8%A7%DB%8C%D9%85%D8 | نیروی ایمان
+  /posts/view/29959/%DA%AF%D9%81%D8%AA%DA%AF%D9%88-%D8%A8%D8%A7-%D8%A7%D | گفتگو با امام (تاریخ مصرف آرمان‌ها)
+  /posts/view/2142/%D9%85%D8%B5%D8%A7%D8%AD%D8%A8%D9%87-%D8%A8%D8%A7-%D9 | مصاحبه با هفته نامه «تایم»؛ (جنایات شاه- گروگانهای امریکایی)
+  /posts/view/11031/%D8%B5%D8%AD%D9%81%D9%8A%D8%A9-%5B%D8%AC%D8%B1%D8%A7 | العربیة
+  /posts/view/15786/Interview-%5BThe-the-Shah%27s-crimes%3B-the-Islamic- | English
+
+=== emam_post_sample.html (podcast page) ===
+H1: پادکست | سازش و صلح تحمیلی
+
+=== Probing sahifeh article content ===
+  29954: title=نیروی ایمان - فیلم امام خمینی - سایت جامع امام خمینی رحمة الله علیه
+    h1=نیروی ایمان
+    content_preview=سایت جامع امام خمینی (رحمة الله علیه) 		 
+			All content of  سایت جامع امام خمینی (رحمة الله علیه) 
+  2142: title=مصاحبه با هفته نامه «تایم»؛ (جنایات شاه- گروگانهای امریکایی) - صحیفه امام خمینی 
+    h1=مصاحبه با هفته نامه «تایم»؛ (جنایات شاه- گروگانهای امریکایی)
+    content_preview=نمایش نسخه چاپی 
+			 				  
+				 
+					 
+					 
+				 
+								 
+				 
+					 
+					 
+						
+  11031: title=صحفية [جرائم الشاه - الثورة الإسلامية وخيبة المعادلات العالمية] - مطالب - سایت ج
+    h1=صحفية [جرائم الشاه - الثورة الإسلامية وخيبة المعادلات العالم
+    content_preview=نمایش نسخه چاپی 
+			 				  
+				 
+					 
+					 
+				 
+								 
+				 
+					 
+					 
+						
+
+=== RSS feed structure ===
+  Items in feed: 20
+  Title: &#x627;&#x639;&#x62A;&#x631;&#x627;&#x636; &#x6CC;&#x627; &#
+  Link: https://emam.com/posts/view/30051/%D8%A7%D8%B9%D8%AA%D8%B1%D8%A7%D8%B6_%DB%8C%D8
+  Date: Sun, 29 Nov 2026 19:20:30 +033
+  Desc: &#x627;&#x646;&#x62A;&#x642;&#x627;&#x62F;&#x60C; &#x63A;&#x6CC;&#x631;&#x650; &
+
+  Title: &#x647;&#x631; 500 &#x633;&#x627;&#x644;
+  Link: https://emam.com/posts/view/30050/%D9%87%D8%B1_500_%D8%B3%D8%A7%D9%84
+  Date: Sun, 29 Nov 2026 19:12:40 +033
+  Desc: &#x647;&#x631; &#x6F5;&#x6F0;&#x6F0; &#x633;&#x627;&#x644;&#x6CC; &#x6CC;&#x6A9;
+
+  Title: &#x634;&#x645;&#x627; &#x686;&#x647; &#x6A9;&#x631;&#x62F;&#
+  Link: https://emam.com/posts/view/30049/%D8%B4%D9%85%D8%A7_%DA%86%D9%87_%DA%A9%D8%B1%D
+  Date: Sun, 29 Nov 2026 19:01:33 +033
+  Desc: &#x634;&#x645;&#x627; &#x6CC;&#x6A9; &#x62F;&#x648;&#x644;&#x62A; &#x62F;&#x648;
