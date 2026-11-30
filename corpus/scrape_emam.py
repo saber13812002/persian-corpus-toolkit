@@ -230,12 +230,21 @@ def parse_content_page(html):
         result["subject"] = subj.group(1).strip()
 
     # Reference (شناسه ارجاع)
-    ref = re.search(r'<label>شناسه ارجاع:</label>\s*<div>([^<]+)</div>', html)
+    # Note: the <div> may contain an HTML comment with itemprop metadata.
+    # Strip comments first, then extract text.
+    ref = re.search(r'<label>شناسه ارجاع:</label>\s*<div>(.*?)</div>', html, re.S)
     if ref:
-        result["reference"] = ref.group(1).strip()
+        ref_text = re.sub(r'<!--.*?-->', '', ref.group(1), flags=re.S)
+        ref_text = re.sub(r'<[^>]+>', '', ref_text)
+        result["reference"] = html_mod.unescape(ref_text).strip()
 
-    # Post ID from URL pattern in the page
-    pid = re.search(r'/posts/view/(\d+)/', html)
+    # Post ID: prefer mainEntityOfPage (the article's own canonical link)
+    # over the first /posts/view/ occurrence (which may be a sidebar link).
+    pid = re.search(r'itemprop="mainEntityOfPage"\s+href="/posts/view/(\d+)/', html)
+    if not pid:
+        pid = re.search(r'href="/posts/view/(\d+)/[^"]*"\s+itemprop="name"', html)
+    if not pid:
+        pid = re.search(r'/posts/view/(\d+)/', html)
     if pid:
         result["post_id"] = pid.group(1)
 
@@ -264,11 +273,24 @@ def parse_sahifeh_list(html):
 
 
 def parse_sahifeh_bydate_page(html):
-    """Parse /posts/sahifehbydate/{y}/{m}/{d}/{page} → article links on this page.
+    """Parse /posts/sahifehbydate/{y}/{m}/{d}/{page} → the article content.
 
-    Returns [(post_id, url, title_text), ...]
+    IMPORTANT: sahifehbydate URLs are CONTENT pages, not listing pages.
+    Each URL serves one sahideh article directly (title, date, body text,
+    reference). There are NO /posts/view/{id}/ links to follow.
+
+    Returns a dict (same shape as parse_content_page) with:
+        "sahifeh_url": True  — marker that this is a direct content page
+    plus all fields from parse_content_page.
     """
-    return parse_sahifeh_list(html)
+    result = parse_content_page(html)
+    result["sahifeh_url"] = True
+    # Try to extract post_id from the mainEntityOfPage link
+    if not result["post_id"]:
+        m = re.search(r'itemprop="mainEntityOfPage"\s+href="/posts/view/(\d+)/', html)
+        if m:
+            result["post_id"] = m.group(1)
+    return result
 
 
 def parse_rss(xml_text):
@@ -330,22 +352,24 @@ def _post_json(session, url, payload, timeout=30):
 
 def discover_sahifeh_year(year, month, day, session=None, page=1,
                           retries=3, timeout=15, sleep=time.sleep):
-    """Discover articles for one Jalali date via /posts/sahifehbydate/{y}/{m}/{d}/{page}.
+    """Fetch sahideh content for one Jalali date via /posts/sahifehbydate/{y}/{m}/{d}/{page}.
 
-    Returns (articles, has_next_page).
-    articles: [(post_id, url, title), ...]
+    Returns (article_dict_or_None, has_next_page).
+    article_dict: dict from parse_sahifeh_bydate_page (direct content page)
+    has_next_page: whether page+1 exists for this date.
     """
     sess = session or get_session()
     url = f"{BASE}/posts/sahifehbydate/{year}/{month:02d}/{day:02d}/{page}"
     html = _get(sess, url, retries=retries, timeout=timeout, sleep=sleep)
     if html is None:
-        return [], False
+        return None, False
     if not html:
-        return [], False
-    articles = parse_sahifeh_bydate_page(html)
-    # Check for next page
+        return None, False
+    article = parse_sahifeh_bydate_page(html)
+    article["url"] = f"{BASE}/posts/sahifehbydate/{year}/{month:02d}/{day:02d}/{page}"
+    # Check for next page (next entry for same date)
     has_next = bool(re.search(rf'/posts/sahifehbydate/{year}/{month:02d}/{day:02d}/{page + 1}', html))
-    return articles, has_next
+    return article, has_next
 
 
 def discover_sahifeh_list_by_date(month, day, session=None, retries=3,
@@ -413,11 +437,52 @@ def crawl_page(post_url, session=None, backend=BACKEND_DEFAULT,
     return result, submit_resp
 
 
+def _submit_article(sess, backend, result):
+    """Submit a parsed article dict to the backend. Returns submit response or None."""
+    if not backend:
+        return None
+    url = result.get("url", "")
+    if not url:
+        return None
+    payload = {
+        "source_url": url,
+        "title": result.get("title", ""),
+        "section": result.get("section", ""),
+        "date": result.get("date", ""),
+        "text": result.get("text", ""),
+        "content_hash": result.get("content_hash", ""),
+    }
+    return _post_json(sess, f"{backend}/api/emam/submit", payload)
+
+
+def _process_result(result, sess, backend, stats):
+    """Update stats and print for one processed result dict."""
+    stats["pages"] += 1
+    if "error" in result:
+        stats["errors"] += 1
+        print(f"  [{stats['pages']}] ERR: {result.get('url', '?')}")
+        return
+    stats["extracted"] += 1
+    submit_resp = _submit_article(sess, backend, result)
+    if submit_resp:
+        status = submit_resp.get("status", "")
+        if status == "inserted":
+            stats["submitted"] += 1
+        elif status == "skipped":
+            stats["skipped"] += 1
+    url = result.get("url", "?")
+    print(f"  [{stats['pages']}] {url[:80]} → {result.get('title', '?')[:50]}")
+
+
 def crawl_emam(section=None, year=None, month=None, day=None,
                max_pages=0, start_url=None, backend=BACKEND_DEFAULT,
                session=None, delay=1.0, retries=3, timeout=15,
                sleep=time.sleep):
     """Main crawl function.
+
+    Two-track design:
+    - sahifehbydate URLs are CONTENT pages (parse directly, no second fetch)
+    - /posts/view/ URLs from listings/RSS use crawl_page (fetch + parse)
 
     Args:
         section: optional section filter (e.g., "sahideh")
@@ -448,100 +513,98 @@ def crawl_emam(section=None, year=None, month=None, day=None,
         "pages": 0,
     }
 
-    # Collect URLs to crawl
-    urls = []
+    def _limit_reached():
+        return max_pages > 0 and stats["pages"] >= max_pages
 
     if start_url:
-        # Single URL or specific start
-        urls.append(start_url if start_url.startswith("http") else f"{BASE}{start_url}")
+        # Single URL — fetch and parse via crawl_page
+        url = start_url if start_url.startswith("http") else f"{BASE}{start_url}"
         stats["discovered"] = 1
-    elif year is not None:
-        # Crawl a specific year (or year+month+day)
+        result, _ = crawl_page(url, sess, backend=backend,
+                               retries=retries, timeout=timeout, sleep=sleep)
+        _process_result(result, sess, backend, stats)
+        return stats
+
+    if year is not None:
+        # ── Sahifeh by-date walk ──────────────────────────────────────────
+        # sahifehbydate URLs are content pages: parse directly, no second fetch.
         if month is not None and day is not None:
-            # Specific date
-            articles, has_next = discover_sahifeh_year(
-                year, month, day, sess, page=1,
-                retries=retries, timeout=timeout, sleep=sleep)
-            stats["discovered"] += len(articles)
-            for pid, url, title in articles:
-                urls.append(url)
-            # Check additional pages for same date
-            page = 2
-            while has_next and page <= 10:
-                articles2, has_next = discover_sahifeh_year(
+            # Specific date: walk all entries (page 1, 2, 3...)
+            page = 1
+            while page <= 20 and not _limit_reached():
+                article, has_next = discover_sahifeh_year(
                     year, month, day, sess, page=page,
                     retries=retries, timeout=timeout, sleep=sleep)
-                stats["discovered"] += len(articles2)
-                for pid, url, title in articles2:
-                    urls.append(url)
+                if article is None:
+                    break
+                stats["discovered"] += 1
+                _process_result(article, sess, backend, stats)
+                if not has_next:
+                    break
                 page += 1
                 if delay:
                     sleep(delay)
         elif month is not None:
-            # Specific month: walk all days
+            # Specific month: walk all days, each with their entries
             max_day = MONTH_DAYS.get(month, 30)
             for d in range(1, max_day + 1):
-                if max_pages and stats["pages"] >= max_pages:
+                if _limit_reached():
                     break
-                articles, _ = discover_sahifeh_year(
-                    year, month, d, sess, page=1,
-                    retries=retries, timeout=timeout, sleep=sleep)
-                stats["discovered"] += len(articles)
-                for pid, url, title in articles:
-                    urls.append(url)
+                page = 1
+                while page <= 20 and not _limit_reached():
+                    article, has_next = discover_sahifeh_year(
+                        year, month, d, sess, page=page,
+                        retries=retries, timeout=timeout, sleep=sleep)
+                    if article is None:
+                        break
+                    stats["discovered"] += 1
+                    _process_result(article, sess, backend, stats)
+                    if not has_next:
+                        break
+                    page += 1
+                    if delay:
+                        sleep(delay)
                 if delay:
                     sleep(delay)
         else:
-            # Full year: walk all months and days (use list_by_date for efficiency)
+            # Full year: walk all months and days
             for m in range(1, 13):
-                if max_pages and stats["pages"] >= max_pages:
+                if _limit_reached():
                     break
                 max_day = MONTH_DAYS.get(m, 30)
                 for d in range(1, max_day + 1):
-                    if max_pages and stats["pages"] >= max_pages:
+                    if _limit_reached():
                         break
-                    articles, _ = discover_sahifeh_year(
-                        year, m, d, sess, page=1,
-                        retries=retries, timeout=timeout, sleep=sleep)
-                    stats["discovered"] += len(articles)
-                    for pid, url, title in articles:
-                        urls.append(url)
+                    page = 1
+                    while page <= 20 and not _limit_reached():
+                        article, has_next = discover_sahifeh_year(
+                            year, m, d, sess, page=page,
+                            retries=retries, timeout=timeout, sleep=sleep)
+                        if article is None:
+                            break
+                        stats["discovered"] += 1
+                        _process_result(article, sess, backend, stats)
+                        if not has_next:
+                            break
+                        page += 1
+                        if delay:
+                            sleep(delay)
                     if delay:
                         sleep(delay)
     else:
-        # No year specified: use RSS for a small batch
+        # ── RSS discovery → /posts/view/ URLs (need second fetch) ─────────
         items = discover_from_rss(sess, retries=retries, timeout=timeout, sleep=sleep)
         stats["discovered"] = len(items)
         for item in items:
+            if _limit_reached():
+                break
             if item["url"]:
-                urls.append(item["url"])
-
-    # Crawl each URL
-    for url in urls:
-        if max_pages and stats["pages"] >= max_pages:
-            break
-        try:
-            result, submit_resp = crawl_page(
-                url, sess, backend=backend,
-                retries=retries, timeout=timeout, sleep=sleep)
-            stats["pages"] += 1
-            if "error" in result:
-                stats["errors"] += 1
-            else:
-                stats["extracted"] += 1
-                if submit_resp:
-                    status = submit_resp.get("status", "")
-                    if status == "inserted":
-                        stats["submitted"] += 1
-                    elif status == "skipped":
-                        stats["skipped"] += 1
-            print(f"  [{stats['pages']}] {url[:80]} → "
-                  f"{'ERR' if 'error' in result else result.get('title', '?')[:50]}")
-        except Exception as e:
-            stats["errors"] += 1
-            print(f"  [{stats['pages']}] {url[:80]} → EXCEPTION: {e}")
-        if delay:
-            sleep(delay)
+                result, _ = crawl_page(
+                    item["url"], sess, backend=backend,
+                    retries=retries, timeout=timeout, sleep=sleep)
+                _process_result(result, sess, backend, stats)
+                if delay:
+                    sleep(delay)
 
     return stats
 

@@ -1,6 +1,6 @@
 """Tests for corpus/scrape_emam.py — pure parsing + crawl logic, no network.
 
-Test IDs: EM-01..EM-12
+Test IDs: EM-01..EM-17
 """
 import hashlib
 import json
@@ -213,14 +213,25 @@ class ErrorSession:
 
 class CrawlEmamTests(unittest.TestCase):
 
-    def _sahifeh_listing_page(self):
-        """A sahifehbydate page with 2 articles."""
-        return f"""<html><body>
-<a href="/posts/view/100/art-one">مقاله یک</a>
-<a href="/posts/view/200/art-two">مقاله دو</a>
+    def _sahifeh_content_page(self, title="مقاله یک", body="متن مقاله یک برای تست",
+                              pid="100", date="1980-01-15", date_disp="۱۵ اسفند ۱۳۵۸"):
+        """A sahifehbydate content page — matches real emam.com structure.
+
+        Real sahifehbydate pages ARE content pages (not listing pages).
+        They contain h1, time, articleBody div, and mainEntityOfPage link.
+        """
+        return f"""<html><head>
+<title>{title} - صحیفه امام خمینی جلد 1 صفحه 100 تا 105 - سایت جامع امام خمینی رحمة الله علیه</title>
+</head><body>
+<link itemprop="mainEntityOfPage" href="/posts/view/{pid}/slug" />
+<h1 itemprop="headline"><a href="/posts/view/{pid}/slug" itemprop="name">{title}</a></h1>
+<label>تاریخ:</label><div><time datetime="{date}" itemprop="datePublished">{date_disp}</time></div>
+<label>شناسه ارجاع:</label><div>جلد ۱ صحیفه امام خمینی (ره)، از صفحه ۱۰۰ تا صفحه ۱۰۵</div>
+<div class="text-justify" id="body" itemprop="articleBody"><p>{body}</p></div>
 </body></html>"""
 
     def _content_page(self, pid, title, body):
+        """A /posts/view/ content page."""
         return f"""<html><head><title>{title} - صحیفه امام خمینی - سایت جامع امام خمینی رحمة الله علیه</title></head>
 <body><h1 itemprop="headline">{title}</h1>
 <time datetime="1980-01-15" itemprop="datePublished">۱۵ اسفند ۱۳۵۸</time>
@@ -277,16 +288,20 @@ class CrawlEmamTests(unittest.TestCase):
         # FakeSession returns "" for missing URLs, which means 404
         self.assertEqual(result.get("error"), "not_found")
 
-    def test_em14_crawl_full_year_walk(self):
-        """Test the full crawl orchestration with a year walk."""
-        # Mock: year 58, month 9, day 9 → 2 articles
-        listing = self._sahifeh_listing_page()
+    def test_em14_crawl_sahifeh_date(self):
+        """Crawl a specific sahideh date — content pages parsed directly."""
+        # sahifehbydate page 1: has_next (links to page 2)
+        page1 = self._sahifeh_content_page(
+            title="مقاله یک", body="متن یک", pid="100")
+        page1 = page1.replace("</body>",
+            '<a href="/posts/sahifehbydate/58/09/09/2">بعدی</a></body>')
+        # sahifehbydate page 2: no next
+        page2 = self._sahifeh_content_page(
+            title="مقاله دو", body="متن دو", pid="200")
+
         sess = FakeSession({
-            "https://emam.com/posts/sahifehbydate/58/09/09/1": listing,
-            "https://emam.com/posts/view/100/art-one":
-                self._content_page("100", "مقاله یک", "متن یک"),
-            "https://emam.com/posts/view/200/art-two":
-                self._content_page("200", "مقاله دو", "متن دو"),
+            "https://emam.com/posts/sahifehbydate/58/09/09/1": page1,
+            "https://emam.com/posts/sahifehbydate/58/09/09/2": page2,
         })
         stats = em.crawl_emam(
             year=58, month=9, day=9,
@@ -300,13 +315,12 @@ class CrawlEmamTests(unittest.TestCase):
 
     def test_em15_crawl_max_pages(self):
         """max_pages limits the crawl."""
-        listing = self._sahifeh_listing_page()
+        page1 = self._sahifeh_content_page(
+            title="یک", body="متن", pid="100")
+        page1 = page1.replace("</body>",
+            '<a href="/posts/sahifehbydate/58/09/09/2">بعدی</a></body>')
         sess = FakeSession({
-            "https://emam.com/posts/sahifehbydate/58/09/09/1": listing,
-            "https://emam.com/posts/view/100/art-one":
-                self._content_page("100", "یک", "متن"),
-            "https://emam.com/posts/view/200/art-two":
-                self._content_page("200", "دو", "متن"),
+            "https://emam.com/posts/sahifehbydate/58/09/09/1": page1,
         })
         stats = em.crawl_emam(
             year=58, month=9, day=9,
