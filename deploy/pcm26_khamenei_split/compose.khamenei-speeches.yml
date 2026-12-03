@@ -1,0 +1,30 @@
+# Khamenei SPEECHES RAG (بیانات امام خامنه‌ای): independent instance, port 8116.
+# Split from merged c-86347897 (PCM-26). Image dedicated-rag:0.1.1.
+services:
+  khamenei-speeches-rag:
+    image: dedicated-rag:0.1.1
+    container_name: khamenei-speeches-rag
+    restart: unless-stopped
+    user: "1001:1001"
+    ports:
+      - "127.0.0.1:8116:8100"
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+    deploy:
+      resources:
+        limits: { cpus: "4.0", memory: 4G }
+    volumes:
+      - ./data/khamenei-speeches:/data
+      - ./openapi:/app/openapi:ro
+    env_file:
+      - ./env/khamenei-speeches.env
+    environment:
+      DRAG_SOURCE_ID: khamenei-speeches
+      DRAG_DB_PATH: /data/drag.db
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8100/health',timeout=4).status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

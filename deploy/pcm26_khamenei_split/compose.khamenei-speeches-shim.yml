@@ -1,0 +1,19 @@
+# Khamenei SPEECHES shim: portal SSE bridge -> khamenei-speeches-rag :8116 (127.0.0.1:8133)
+services:
+  khamenei-speeches-shim:
+    image: dedicated-rag:0.1.1
+    container_name: rag-khamenei-speeches-shim
+    restart: unless-stopped
+    network_mode: host
+    entrypoint: ["python"]
+    command: ["/shim/rag-khamenei-shim.py"]
+    volumes:
+      - ./shim:/shim:ro
+    env_file:
+      - ./shim/shim-khamenei-speeches.env
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8133/health',timeout=4).status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

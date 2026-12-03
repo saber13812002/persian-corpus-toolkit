@@ -1,0 +1,22 @@
+{
+  "collection": {
+    "collection_id": "c-khamenei-books",
+    "name": "کتب امام خامنه‌ای",
+    "source_id": "khamenei-books",
+    "work_id": "w-316721be"
+  },
+  "documents": [
+    {"document_id": "d-0d6e4aed", "source_file": "book_349126_ddyKwW.docx", "source_hash": "0d6e4aed7b1f3a6c133a7f8fa4992e5e2211ae3d944be43657f360657013fbf3", "blocks_path": "/blocks/f-0f16f7f0/blocks.jsonl"},
+    {"document_id": "d-3f7a1c76", "source_file": "book_357846_DjQ0cM.docx", "source_hash": "3f7a1c769742695fcc479cbe755c97bceb21d1a8485d2c922cbc84752fd386af", "blocks_path": "/blocks/f-43f8d013/blocks.jsonl"},
+    {"document_id": "d-568afb1e", "source_file": "book_358398_swCYgb.docx", "source_hash": "568afb1edc3b4a304e0e85e4d0d131246c09b761a67920cd46e4cf6f744f9a91", "blocks_path": "/blocks/f-fc39ad4a/blocks.jsonl"},
+    {"document_id": "d-5fdff757", "source_file": "book_348261_pROyVb.docx", "source_hash": "5fdff7579d1815085a7f99cc524b94a292e0544f75b2f7505eace0d69a7c00c6", "blocks_path": "/blocks/f-553f124b/blocks.jsonl"},
+    {"document_id": "d-6cd40f3b", "source_file": "book_363314_R8cyyc.docx", "source_hash": "6cd40f3b006f72af632d245764fb44b5b68dd34a20e49b3cd7a86494291c2802", "blocks_path": "/blocks/f-00959ea6/blocks.jsonl"},
+    {"document_id": "d-bd2a76cb", "source_file": "book_349256_cfWrD6.docx", "source_hash": "bd2a76cb200ffbf1173df672a3f8a1a74b399d8882ffe7f457bedfc2dd39cfc3", "blocks_path": "/blocks/f-e453a791/blocks.jsonl"},
+    {"document_id": "d-c080c347", "source_file": "book_350097_MM8cfC.docx", "source_hash": "c080c3478efca85eaf438401637d9a5416a1b8ee1601e11c94cac3f1fe03b188", "blocks_path": "/blocks/f-a3adb27c/blocks.jsonl"},
+    {"document_id": "d-e31143e0", "source_file": "book_350028_UNK7jq.docx", "source_hash": "e31143e0cb4d903d02457ad1417a6f3ba01c0b98217785b4ceed1ea9dd87b4c1", "blocks_path": "/blocks/f-6edac98e/blocks.jsonl"},
+    {"document_id": "d-f40ba862", "source_file": "book_349170_ReyFZc.docx", "source_hash": "f40ba8620fd0efe9b44f7e8153ab4bf8431b7bf854852997bb681c651a47cc42", "blocks_path": "/blocks/f-58d9e844/blocks.jsonl"},
+    {"document_id": "d-f4b77eb2", "source_file": "book_348723_eftmFH.docx", "source_hash": "f4b77eb2a78195f68defd1d5f1901fb5c21c48f0fad73176908c225d8adf8c8a", "blocks_path": "/blocks/f-72de8325/blocks.jsonl"},
+    {"document_id": "d-f6a6327e", "source_file": "book_354752_QS8RnU.docx", "source_hash": "f6a6327e46fd5fffaf0c7becfd65f1f490de2fdea3cec1e7afb5a98fe805217a", "blocks_path": "/blocks/f-cdbb65d2/blocks.jsonl"},
+    {"document_id": "d-ffb4c374", "source_file": "book_350600_P5xLwQ.docx", "source_hash": "ffb4c37400b0a74cec7a73d106fae31b429b500e99a16ba985202be621a6d58e", "blocks_path": "/blocks/f-8f9698af/blocks.jsonl"}
+  ]
+}

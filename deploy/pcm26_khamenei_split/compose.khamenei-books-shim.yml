@@ -1,0 +1,19 @@
+# Khamenei BOOKS shim: portal SSE bridge -> khamenei-books-rag :8117 (127.0.0.1:8134)
+services:
+  khamenei-books-shim:
+    image: dedicated-rag:0.1.1
+    container_name: rag-khamenei-books-shim
+    restart: unless-stopped
+    network_mode: host
+    entrypoint: ["python"]
+    command: ["/shim/rag-khamenei-shim.py"]
+    volumes:
+      - ./shim:/shim:ro
+    env_file:
+      - ./shim/shim-khamenei-books.env
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8134/health',timeout=4).status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

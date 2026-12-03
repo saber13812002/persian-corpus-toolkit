@@ -1,0 +1,48 @@
+Fixture size: 52490 chars
+
+=== parse_sahifeh_bydate_page (real emam.com HTML) ===
+  title:        مصاحبه با هفته نامه «تایم»؛ (جنایات شاه- گروگانهای امریکایی)
+  section:      مطالب
+  date:         1979-11-30
+  date_display: ۹ آذر ۱۳۵۸/ ۱۰ محرم ۱۴۰۰
+  location:     قم
+  subject:      جنایات شاه- انقلاب اسلامی و شکست معادلات جهانی
+  reference:    جلد ۱۱ صحیفه امام خمینی (ره)، از صفحه ۱۵۵ تا صفحه ۱۶۱
+  post_id:      2142
+  content_hash: fc38a6c4acf07faf
+  text length:  11332 chars
+  text preview: مصاحبه‌کننده: خبرنگار هفته نامه امریکایی تایم «1» سوال: [شما شاه سابق را به عنوان یک جنایتکار بین المللی شناخته‌اید، و لکن دقیقاً جنایات او را مشخص نکرده‌اید. ممکن است از جنایتهایی که فکر می‌کنید او ا
+  sahifeh_url:  True
+
+--- Assertions ---
+  [PASS] date == 1979-11-30
+  [PASS] location == Qom
+  [PASS] reference non-empty
+  [PASS] reference has jald
+  [PASS] post_id == 2142
+  [PASS] text > 100 chars
+  [PASS] hash length 16
+  [PASS] sahifeh_url True
+  [PASS] title non-empty
+
+=== parse_content_page (sahifeh article fixture) ===
+Fixture size: 53058 chars
+  title:     مصاحبه با هفته نامه «تایم»؛ (جنایات شاه- گروگانهای امریکایی)
+  section:   صحیفه امام خمینی جلد 11 صفحه 155 تا 161
+  date:      1979-11-30
+  post_id:   2142
+  text len:  11332
+--- Assertions ---
+  [PASS] title non-empty
+  [PASS] section has sahefe
+  [PASS] date == 1979-11-30
+  [PASS] post_id == 2142
+  [PASS] text > 100 chars
+
+=== Proof: old code returned 0 records ===
+  parse_sahifeh_list(real_sahifehbydate_html) = 5 items
+  (This is what the old discover_sahifeh_year did → 0 records)
+
+==================================================
+OVERALL: FAILURES DETECTED
+==================================================
