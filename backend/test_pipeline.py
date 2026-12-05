@@ -2715,5 +2715,61 @@ class TestPCM22_EM07_EmbedTimeoutConfig(Base):
         self.assertEqual(self._timeout_seen(), 600.0)
 
 
+class EmbeddingApiKeyTest(Base):
+    """PCM-22 EM-08 — optional Bearer auth (PCT_EMBEDDING_API_KEY).
+
+    vLLM endpoints with --api-key none don't need auth, but the seam
+    must support an optional API key for endpoints that DO require it.
+    When set, an Authorization: Bearer <key> header is added; when
+    unset or empty, no auth header is sent (backward compatible)."""
+
+    def _captured_headers(self):
+        import unittest.mock
+
+        class _Resp:
+            def read(self):
+                return b'{"data": []}'
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+        captured = {}
+
+        def wrap(req, timeout=None):
+            captured["headers"] = dict(req.headers)
+            return _Resp()
+
+        with unittest.mock.patch("urllib.request.urlopen", side_effect=wrap):
+            knowledge_api._embedding_request(
+                "http://emb.fake", "/v1/embeddings",
+                {"model": "m", "input": ["x"]})
+        return captured["headers"]
+
+    def test_no_key_no_auth_header(self):
+        os.environ.pop("PCT_EMBEDDING_API_KEY", None)
+        self.addCleanup(lambda: os.environ.pop("PCT_EMBEDDING_API_KEY", None))
+        hdrs = self._captured_headers()
+        for k in ("Authorization", "AUTHORIZATION", "authorization"):
+            self.assertNotIn(k, hdrs, f"unexpected auth header {k} in {hdrs}")
+
+    def test_key_sends_bearer_header(self):
+        os.environ["PCT_EMBEDDING_API_KEY"] = "sk-test-123"
+        self.addCleanup(lambda: os.environ.pop("PCT_EMBEDDING_API_KEY", None))
+        hdrs = self._captured_headers()
+        auth = (hdrs.get("Authorization") or hdrs.get("AUTHORIZATION")
+                or hdrs.get("authorization"))
+        self.assertEqual(auth, "Bearer sk-test-123")
+
+    def test_empty_key_no_auth_header(self):
+        os.environ["PCT_EMBEDDING_API_KEY"] = ""
+        self.addCleanup(lambda: os.environ.pop("PCT_EMBEDDING_API_KEY", None))
+        hdrs = self._captured_headers()
+        for k in ("Authorization", "AUTHORIZATION", "authorization"):
+            self.assertNotIn(k, hdrs, f"unexpected auth header {k} in {hdrs}")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

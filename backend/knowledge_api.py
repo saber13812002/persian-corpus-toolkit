@@ -1457,6 +1457,16 @@ def _embedding_timeout():
         return 600.0
 
 
+def _embedding_api_key():
+    """PCM-22 — optional API key for the embedding endpoint.
+
+    When set, sent as ``Authorization: Bearer <key>`` on every request.
+    vLLM servers with ``--api-key none`` (auth disabled) work fine
+    without this; for endpoints that DO require a key, set it here.
+    """
+    return os.environ.get("PCT_EMBEDDING_API_KEY", "").strip()
+
+
 def _embedding_request(url, path, body=None):
     """PCM-22 — the single embedding HTTP seam (stdlib urllib).
 
@@ -1469,10 +1479,13 @@ def _embedding_request(url, path, body=None):
     import urllib.request
     req_url = url.rstrip("/") + path
     data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+    headers = {"Content-Type": "application/json",
+               "Accept": "application/json"}
+    api_key = _embedding_api_key()
+    if api_key:
+        headers["Authorization"] = "Bearer " + api_key
     req = urllib.request.Request(
-        req_url, data=data, method="POST",
-        headers={"Content-Type": "application/json",
-                 "Accept": "application/json"})
+        req_url, data=data, method="POST", headers=headers)
     with urllib.request.urlopen(req, timeout=_embedding_timeout()) as resp:
         raw = resp.read()
     if not raw:
