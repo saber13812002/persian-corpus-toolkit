@@ -2602,7 +2602,7 @@ def _search_acceptance_run(conn, build, coll_id):
 
     # --- 07 pagination -------------------------------------------------------
     def _do_pagination():
-        sort = [{"_id": {"order": "asc"}}]  # stable paging on real ES too
+        sort = [{"block_id": {"order": "asc"}}]  # stable paging (block_id is keyword w/ doc_values)
         pages = []
         totals = set()
         for f in (0, 2, 4):
@@ -2619,7 +2619,7 @@ def _search_acceptance_run(conn, build, coll_id):
 
     # --- 08 determinism ------------------------------------------------------
     def _do_determinism():
-        sort = [{"_id": {"order": "asc"}}]
+        sort = [{"block_id": {"order": "asc"}}]
         a = [h["_id"] for h in hits_of(
             q({"match_all": {}}, size=20, sort=sort))]
         b = [h["_id"] for h in hits_of(
