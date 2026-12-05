@@ -155,6 +155,18 @@
   .sha-cell { font-family: Consolas, monospace; font-size: 10px; direction: ltr; text-align: left; color: var(--dim); }
   .row-err { color: var(--red); font-size: 11px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+  /* kebab menu (row actions) */
+  .row-actions { position: relative; width: 28px; text-align: center; }
+  .kebab-btn { background: none; border: none; color: var(--dim); font-size: 16px; cursor: pointer; padding: 2px 6px; border-radius: 4px; line-height: 1; }
+  .kebab-btn:hover { background: rgba(255,255,255,.1); color: var(--text); }
+  .kebab-menu { display: none; position: absolute; top: 100%; right: 0; min-width: 140px; background: var(--surface2, #1a2a3a); border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,.4); z-index: 100; overflow: hidden; }
+  .kebab-menu.open { display: block; }
+  .kebab-menu button { display: block; width: 100%; padding: 8px 12px; border: none; background: none; color: var(--text); font-size: 12px; text-align: right; cursor: pointer; }
+  .kebab-menu button:hover { background: rgba(255,255,255,.08); }
+  .kebab-menu button.danger { color: var(--red); }
+  .kebab-menu button.danger:hover { background: rgba(239,68,68,.12); }
+  .kebab-menu .menu-sep { height: 1px; background: var(--border); margin: 2px 0; }
+
   /* ── PCM-14B: document library ── */
   .doc-toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
   .doc-toolbar .spacer { flex: 1; }
@@ -1402,7 +1414,7 @@ async function renderDocs() {
       return;
     }
     body.innerHTML =
-      '<table class="docs-table"><thead><tr><th>فایل</th><th>وضعیت</th><th>بلوک</th><th>کیفیت</th><th>رجیستری</th><th>SHA-256</th></tr></thead><tbody>' +
+      '<table class="docs-table"><thead><tr><th>فایل</th><th>وضعیت</th><th>بلوک</th><th>کیفیت</th><th>رجیستری</th><th>SHA-256</th><th></th></tr></thead><tbody>' +
       state.docs.map((d) => {
         const reg = [d.work_id, d.edition_id, d.volume_id].filter(Boolean).map(escHtml).join(' / ');
         return '<tr class="clickable" data-docid="' + escHtml(d.document_id) + '" title="برای جزئیات کلیک کنید">' +
@@ -1413,11 +1425,37 @@ async function renderDocs() {
         '<td>' + (d.blocks_count ? faNum(d.blocks_count) : '—') + '</td>' +
         '<td>' + (d.quality_status ? '<span class="c-slug">' + escHtml(d.quality_status) + '</span>' : '—') + '</td>' +
         '<td class="c-slug" style="font-size:10px">' + (reg || '—') + '</td>' +
-        '<td class="sha-cell">' + escHtml((d.sha256 || '').slice(0, 12)) + '</td></tr>';
+        '<td class="sha-cell">' + escHtml((d.sha256 || '').slice(0, 12)) + '</td>' +
+        '<td class="row-actions"><button class="kebab-btn" data-docid="' + escHtml(d.document_id) + '" data-filename="' + escHtml(d.file_name) + '">⋮</button>' +
+          '<div class="kebab-menu"><button class="danger" data-action="delete" data-docid="' + escHtml(d.document_id) + '" data-filename="' + escHtml(d.file_name) + '">حذف از کالکشن</button></div></td></tr>';
       }).join('') + '</tbody></table>';
     body.querySelectorAll('tr.clickable').forEach((tr) => {
-      tr.addEventListener('click', () => openDocument(tr.getAttribute('data-docid')));
+      tr.addEventListener('click', (e) => { if (e.target.closest('.row-actions')) return; openDocument(tr.getAttribute('data-docid')); });
     });
+    body.querySelectorAll('.kebab-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        body.querySelectorAll('.kebab-menu.open').forEach((m) => { if (m !== btn.nextElementSibling) m.classList.remove('open'); });
+        btn.nextElementSibling.classList.toggle('open');
+      });
+    });
+    body.querySelectorAll('.kebab-menu button[data-action]').forEach((item) => {
+      item.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        item.closest('.kebab-menu').classList.remove('open');
+        const docId = item.getAttribute('data-docid');
+        const fname = item.getAttribute('data-filename');
+        if (!confirm('آیا مطمنید می‌کواهید ‌«' + fname + '« را از کالکشن حذف کنید‌‍؟')) return;
+        try {
+          const r = await fetch('/api/knowledge/collections/' + state.activeId + '/documents/' + docId, { method: 'DELETE', credentials: 'same-origin' });
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(j.message || ('HTTP ' + r.status));
+          toast('‌«' + fname + '« از کالکشن حذف شد', 'ok');
+          await renderDocs();
+        } catch (err) { toast('خطا در حذف: ' + err.message, 'err'); }
+      });
+    });
+    document.addEventListener('click', () => body.querySelectorAll('.kebab-menu.open').forEach((m) => m.classList.remove('open')));
     updateDocsToolbar();
   } catch (e) {
     body.innerHTML = '<div class="error-box" style="display:block">' + escHtml(e.message) + '</div>';
